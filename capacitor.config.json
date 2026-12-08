@@ -1,0 +1,6 @@
+{
+  "appId": "com.zeboid.app",
+  "appName": "ЗЕБРоид",
+  "webDir": "www",
+  "ios": { "contentInset": "always" }
+}

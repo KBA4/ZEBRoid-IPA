@@ -1,0 +1,1085 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#dcebf7">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="ЗЕБРоид">
+<meta name="format-detection" content="telephone=no">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<title>ЗЕБРоид</title>
+<style>
+:root{--bg:#f4ecdf;--card:#fffdf8;--sky:#dcebf7;--sky2:#c3dcf0;--blue:#4b87b9;--blue-d:#2c5d8a;--sand:#e8dbc3;--sand-d:#c9b794;--ink:#22384c;--muted:#6d7f8f;--yellow:#ffe35a;--danger:#c4584c;--r:18px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:linear-gradient(160deg,#e1edf8 0%,#f4ecdf 55%,#efe2cb 100%);display:flex;flex-direction:column;overflow:hidden}
+header{display:flex;align-items:center;justify-content:space-between;padding:14px 18px 10px}
+h1{margin:0;font-size:28px;letter-spacing:.5px;color:var(--blue-d);cursor:pointer;user-select:none;-webkit-user-select:none;display:inline-block}
+h1.squish{animation:squish .25s}
+@keyframes squish{50%{transform:scale(.92) rotate(-2deg)}}
+#sub{margin:2px 0 0;font-size:13px;color:var(--muted)}
+.logo{width:46px;height:46px;border-radius:16px;background:var(--card);display:grid;place-items:center;font-size:26px;box-shadow:0 4px 14px rgba(44,93,138,.15)}
+main{flex:1;min-height:0;position:relative}
+.view{position:absolute;inset:0;overflow:auto;padding:4px 14px 18px;display:none}
+.view.active{display:block;animation:fade .28s ease}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+nav{display:flex;gap:8px;margin:0 14px calc(10px + env(safe-area-inset-bottom));padding:6px;background:var(--card);border-radius:24px;box-shadow:0 6px 20px rgba(44,93,138,.18)}
+nav button{flex:1;border:0;background:transparent;border-radius:18px;padding:11px 6px;font-size:15px;font-weight:600;color:var(--muted);transition:background .2s,color .2s,box-shadow .2s,transform .12s}
+nav button.on{background:linear-gradient(135deg,var(--blue),#6aa5d1);color:#fff;box-shadow:0 4px 12px rgba(75,135,185,.4)}
+nav button:active{transform:scale(.95)}
+.card{background:var(--card);border-radius:var(--r);padding:12px;box-shadow:0 4px 16px rgba(44,93,138,.10);margin-bottom:12px}
+.btn{border:0;border-radius:14px;padding:10px 14px;font-size:14px;font-weight:600;background:var(--sky);color:var(--blue-d);transition:transform .12s,box-shadow .2s,background .2s}
+.btn:active{transform:scale(.94)}
+.btn.pri{background:linear-gradient(135deg,var(--blue),#6aa5d1);color:#fff}
+.btn.sand{background:var(--sand);color:#6b5a3a}
+.btn.danger{background:#f6dcd8;color:var(--danger)}
+.datebar{display:flex;align-items:center;gap:8px}
+.datebar .btn{width:44px;padding:10px 0;font-size:20px}
+.datebar input{flex:1;min-width:0;border:2px solid var(--sky2);background:#fff;border-radius:14px;padding:10px;font-size:16px;color:var(--ink);text-align:center;font-weight:600}
+.dlabel{text-align:center;margin:8px 0 0;color:var(--muted);font-size:13px}
+.dlabel b{color:var(--blue-d)}
+.warn{background:#fff3cf;color:#7a5d00;border-radius:12px;padding:8px 10px;margin-top:8px;font-size:13px}
+.grid{display:grid;grid-template-columns:38% 62%;border-radius:var(--r);overflow:visible;background:var(--card);box-shadow:0 4px 16px rgba(44,93,138,.10);margin-bottom:12px}
+.gh{background:var(--sky);color:var(--blue-d);font-weight:700;font-size:13px;padding:10px;text-align:center}
+.gh:first-child{border-top-left-radius:var(--r)}.gh:nth-child(2){border-top-right-radius:var(--r)}
+.cell{padding:8px;border-top:1px solid var(--sand)}
+.cell.subj{border-right:1px solid var(--sand);display:flex;gap:6px;align-items:flex-start}
+.num{flex:none;width:22px;height:22px;border-radius:8px;background:var(--sand);color:#6b5a3a;font-size:12px;font-weight:700;display:grid;place-items:center;margin-top:8px}
+.cell input{width:100%;border:2px solid transparent;background:#f6f1e6;border-radius:12px;padding:9px 10px;font-size:15px;color:var(--ink);outline:0;transition:border-color .2s,background-color .2s}
+.cell input:focus{border-color:var(--blue);background:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+.chip{display:inline-flex;align-items:center;background:var(--sky);color:var(--blue-d);border-radius:12px;font-size:13px;font-weight:600}
+.chip.pop{animation:pop .25s}
+.chip b{padding:6px 4px 6px 10px;font-weight:600}
+.chip i{font-style:normal;padding:6px 9px;opacity:.6}
+.chip.ex{background:var(--yellow);color:#5c4b00}
+.chip:active{transform:scale(.94)}
+@keyframes pop{from{transform:scale(.5);opacity:0}to{transform:none;opacity:1}}
+.picker{position:relative}
+.sugg{position:absolute;left:0;right:0;top:100%;z-index:20;background:#fff;border-radius:12px;box-shadow:0 8px 24px rgba(34,56,76,.25);margin-top:4px;overflow:hidden;animation:fade .15s}
+.sugg button{display:block;width:100%;text-align:left;border:0;background:#fff;padding:11px 12px;font-size:15px;color:var(--ink);border-bottom:1px solid #f0ebe0}
+.sugg button:active{background:var(--sky)}
+.hint{color:var(--muted);font-size:12px;margin:0 4px 12px}
+.tip{position:relative;z-index:6;margin:0 4px 12px;background:var(--card);border-radius:14px;box-shadow:0 2px 10px rgba(44,93,138,.08);font-size:13px;color:var(--ink)}
+.tip summary{list-style:none;cursor:pointer;padding:9px 14px;font-weight:600;color:var(--blue-d);display:flex;align-items:center;justify-content:space-between;user-select:none;-webkit-user-select:none}
+.tip summary::-webkit-details-marker{display:none}
+.tip summary::after{content:"▾";transition:transform .2s;color:var(--muted)}
+.tip summary.rot::after{transform:rotate(180deg)}
+.tip ul{position:absolute;left:0;right:0;top:calc(100% + 6px);margin:0;padding:12px 14px 12px 32px;background:var(--card);border-radius:14px;box-shadow:0 10px 28px rgba(34,56,76,.28);color:var(--muted);line-height:1.5;transform-origin:50% 0}
+.tip li+li{margin-top:4px}
+.tip b{color:var(--ink)}
+.sum{display:flex;gap:8px;flex-wrap:wrap}
+.pill{background:var(--sky);color:var(--blue-d);border-radius:14px;padding:8px 12px;font-size:13px;font-weight:600}
+.pill.y{background:#fff1a8;color:#5c4b00}.pill.s{background:var(--sand);color:#6b5a3a}
+.ztools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.ztools .month{flex:1;text-align:center;font-weight:700;color:var(--blue-d);min-width:130px}
+.ztools .btn.sq{width:42px;padding:10px 0;font-size:18px}
+.ztitle{text-align:center;font-size:13px;line-height:1.4;margin:6px 0 10px;color:var(--ink)}
+.zwrap{max-height:calc(100dvh - 330px);min-height:260px;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.ov{position:fixed;inset:0;background:rgba(34,56,76,.45);display:flex;align-items:flex-end;justify-content:center;z-index:100;animation:fadeo .2s}
+.ov.out{opacity:0;transition:.18s}
+@keyframes fadeo{from{opacity:0}}
+.sheet{width:100%;max-width:560px;max-height:88vh;overflow:auto;background:var(--card);border-radius:26px 26px 0 0;padding:18px 16px calc(16px + env(safe-area-inset-bottom));animation:up .28s cubic-bezier(.2,.9,.3,1.1)}
+@keyframes up{from{transform:translateY(60px);opacity:0}}
+.sheet h3{margin:0 0 12px;color:var(--blue-d)}
+.sheet label{display:block;font-size:13px;color:var(--muted);margin-bottom:10px}
+.sheet input[type=text],.sheet input[type=number],.sheet textarea{width:100%;border:2px solid var(--sky2);border-radius:12px;padding:10px;font-size:15px;margin-top:4px;background:#fff;color:var(--ink);outline:0;font-family:inherit}
+.sheet textarea{min-height:200px}
+.bar{display:flex;gap:8px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap}
+.srow{display:flex;gap:6px;align-items:center;margin-bottom:6px}
+.srow input[type=text]{margin:0}
+.chk{display:flex;align-items:center;gap:3px;margin:0;font-size:12px;white-space:nowrap}
+.x{border:0;background:#f6dcd8;color:var(--danger);border-radius:10px;width:34px;height:34px;flex:none}
+#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:10px 16px;border-radius:16px;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:200;max-width:86vw;text-align:center}
+#toast.show{opacity:1;transform:translateX(-50%)}
+.fly{position:fixed;top:0;left:0;font-size:28px;pointer-events:none;z-index:300;will-change:transform}
+@keyframes fly{0%{opacity:0;transform:translate(0,0) scale(.4)}12%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(var(--rot)) scale(1.3)}}
+
+:root[data-theme=dark]{--bg:#27384a;--card:#1f2c39;--sky:#2b4056;--sky2:#3b5670;--blue:#6aa5d1;--blue-d:#a9cdea;--sand:#4a4130;--sand-d:#6f624a;--ink:#e7eef5;--muted:#93a6b6;--danger:#ff8f82;color-scheme:dark}
+:root[data-theme=dark] body{background:linear-gradient(165deg,#1a2b3d 0%,#27384a 32%,#3b3a3a 68%,#4a3d2c 100%) }
+:root[data-theme=dark] .card,:root[data-theme=dark] .grid,:root[data-theme=dark] nav,:root[data-theme=dark] .logo,:root[data-theme=dark] .tbtn{background:rgba(24,34,46,.72)}
+:root[data-theme=dark] .gh{background:rgba(75,135,185,.22)}
+:root[data-theme=dark] .cell input{background:rgba(255,255,255,.08)}
+:root[data-theme=dark] .sheet{background:#25323f}
+:root[data-theme=dark] .btn.sand,:root[data-theme=dark] .num,:root[data-theme=dark] .pill.s{color:#e6d5ae}
+:root[data-theme=dark] .btn.danger,:root[data-theme=dark] .x{background:#4a2a27}
+:root[data-theme=dark] .cell input{background:#2a3948}
+:root[data-theme=dark] .cell input:focus,:root[data-theme=dark] .datebar input,:root[data-theme=dark] .sheet input[type=text],:root[data-theme=dark] .sheet input[type=number],:root[data-theme=dark] .sheet textarea{background:#16202a;color:var(--ink)}
+:root[data-theme=dark] .sugg{background:#263646}
+:root[data-theme=dark] .sugg button{background:#263646;color:var(--ink);border-color:#33485b}
+:root[data-theme=dark] .warn{background:#4a4020;color:#ffe9a0}
+:root[data-theme=dark] .chip.ex,:root[data-theme=dark] .pill.y{background:#e9cf3f;color:#3d3300}
+:root[data-theme=dark] #toast{background:#e7eef5;color:#16202a}
+:root[data-theme=dark] .logo,:root[data-theme=dark] .tbtn{background:var(--card)}
+.hdr-r{display:flex;gap:10px;align-items:center}
+.tbtn{width:46px;height:46px;border-radius:16px;border:0;background:var(--card);font-size:22px;box-shadow:0 4px 14px rgba(44,93,138,.15);transition:transform .2s}
+.tbtn:active{transform:scale(.88) rotate(-25deg)}
+.opt{width:100%;margin-bottom:10px;text-align:left;padding:14px}
+.opt small{display:block;font-weight:400;opacity:.8;margin-top:2px}
+.empty{text-align:center;padding:22px 14px}
+.empty p{color:var(--muted);margin:0 0 12px}
+
+.cell.abs{position:relative;padding-top:20px}
+.cnt{position:absolute;top:4px;right:8px;font-size:10px;font-weight:700;color:var(--muted);background:var(--sky);border-radius:8px;padding:1px 7px;line-height:15px}
+.cnt.on{color:#fff;background:var(--blue)}
+.sheet input[type=date]{width:100%;border:2px solid var(--sky2);border-radius:12px;padding:10px;font-size:15px;margin-top:4px;background:#fff;color:var(--ink);outline:0;font-family:inherit}
+:root[data-theme=dark] .sheet input[type=date]{background:#16202a}
+.xrow{display:flex;align-items:center;gap:8px;background:var(--sky);border-radius:12px;padding:8px 10px;margin-bottom:6px;font-size:13px;color:var(--blue-d)}
+.xrow span{flex:1}
+.logo{cursor:pointer;transition:transform .15s}
+.logo.squish{animation:squish .25s}
+.peek{position:fixed;right:-6px;bottom:-14px;width:150px;z-index:400;pointer-events:none;transform-origin:bottom right;filter:drop-shadow(0 6px 10px rgba(0,0,0,.35))}
+.peek .eyes{opacity:0;transform-box:fill-box;transform-origin:center}
+@media (max-height:480px){header{display:none}.zwrap{max-height:calc(100dvh - 120px)}}
+/* iPhone: поля не меньше 16px, иначе Safari приближает экран при вводе */
+@supports (-webkit-touch-callout:none){input,select,textarea{font-size:16px!important}}
+body{-webkit-text-size-adjust:100%;overscroll-behavior:none}
+</style>
+<style id="zcss">
+.zt{border-collapse:separate;border-spacing:0;font-size:12px;color:#111;background:#fff}
+.zwrap{overflow:auto;background:#fff;border-radius:14px;border:1px solid #c9b794}
+.zt th,.zt td{border-right:1px solid #aab4bd;border-bottom:1px solid #aab4bd;padding:0;text-align:center;background:#fff}
+.zt td{height:26px;min-width:19px;width:19px}
+.zt .d0{border-left:2px solid #5d6b78}
+.zt .mon{background:#e3e8ec}
+.zt td.m{color:#1f3fbf;font-weight:700;font-family:"Segoe Print","Bradley Hand",cursive}
+.zt td.ex{background:#ffe35a}
+.zt{user-select:none;-webkit-user-select:none}
+.zt thead th{position:sticky;z-index:3}
+.zt thead tr:first-child th{top:0;height:40px}
+.zt thead tr:nth-child(2) th{top:40px;height:130px}
+.zt .c1{position:sticky;left:0;z-index:2;min-width:30px;width:30px}
+.zt .c2{position:sticky;left:30px;z-index:2;min-width:122px;text-align:left;padding:0 6px;white-space:nowrap}
+.zt thead .c1,.zt thead .c2{z-index:5}
+.zt .vh span,.zt .tt span{writing-mode:vertical-rl;transform:rotate(180deg);display:inline-block;overflow:hidden}
+.zt .vh span{max-height:124px;font-size:10.5px;color:#1f3fbf;line-height:1.1;font-family:"Segoe Print","Bradley Hand",cursive}
+.zt .tt{min-width:30px;font-weight:700}
+.zt thead .tt span{max-height:150px;font-size:12px}
+.zt .dh b{display:block;font-size:13px}.zt .dh small{font-size:11px;color:#556}
+.zt .wk{background:#f3d9d4}
+.zt td.c1,.zt td.c2{cursor:pointer}
+.zt tr.hl td{background:#cfe5ff!important;box-shadow:inset 0 2px 0 #2c5d8a,inset 0 -2px 0 #2c5d8a}
+.zt tr.hl td.ex{background:#ffd400!important}
+.zt tr.hl td.c1{box-shadow:inset 0 2px 0 #2c5d8a,inset 0 -2px 0 #2c5d8a,inset 3px 0 0 #2c5d8a}
+.zt tr.out .c2{text-decoration:line-through;color:#777}
+.zt tbody tr:nth-child(even) .c1,.zt tbody tr:nth-child(even) .c2{background:#f8f6f0}
+</style>
+</head>
+<body>
+<header>
+  <div><h1 id="title">Зеброид</h1><p id="sub"></p></div>
+  <div class="hdr-r"><button class="tbtn" id="themeBtn" aria-label="Тема">🌙</button><div class="logo">🦓</div></div>
+</header>
+<main>
+  <section id="raport" class="view active"></section>
+  <section id="zebra" class="view"></section>
+</main>
+<nav>
+  <button id="tab-raport" class="on">📝 Рапортичка</button>
+  <button id="tab-zebra">🦓 Зебра</button>
+</nav>
+<div id="toast"></div>
+
+<script>
+'use strict';
+/* ============ утилиты ============ */
+const $=(s,r=document)=>r.querySelector(s);
+const el=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e;};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const iso=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const parseIso=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d);};
+const ymOf=s=>s.slice(0,7);
+const uid=()=>Math.random().toString(36).slice(2,9);
+const cl=(...a)=>a.filter(Boolean).join(' ');
+const WD=['вс','пн','вт','ср','чт','пт','сб'];
+const WDF=['воскресенье','понедельник','вторник','среда','четверг','пятница','суббота'];
+const MON=['январь','февраль','март','апрель','май','июнь','июль','август','сентябрь','октябрь','ноябрь','декабрь'];
+const MONG=['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+let toastT;
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('show'),2200);}
+
+/* ============ хранилище: папка «ЗЕБРА - ЛМК» через Android-мост ============ */
+const B=window.AndroidBridge;
+const FS={
+  _w:{},
+  save(n,t){if(this._w[n]===t)return true;try{let ok=true;if(B)ok=B.saveFile(n,t);else localStorage.setItem('zl:'+n,t);if(ok)this._w[n]=t;return ok}catch(e){return false}},
+  read(n){try{if(B){const r=B.readFile(n);return r||null}return localStorage.getItem('zl:'+n)}catch(e){return null}},
+  list(){try{if(B)return JSON.parse(B.listFiles());return Object.keys(localStorage).filter(k=>k.startsWith('zl:')).map(k=>k.slice(3))}catch(e){return []}},
+  del(n){delete this._w[n];try{if(B)return B.deleteFile(n);localStorage.removeItem('zl:'+n)}catch(e){}},
+  saveAs(n,mime,b64){try{if(B&&B.saveAs){B.saveAs(n,mime,b64);return true}}catch(e){}return false},
+  saveImg(n,b64){try{return B?B.saveImage(n,b64):false}catch(e){return false}},
+  share(n){if(B){B.shareFile(n);return}
+    const t=localStorage.getItem('zl:'+n)||'';const a=document.createElement('a');
+    a.href=URL.createObjectURL(new Blob([t],{type:'text/html'}));a.download=n;a.click();}
+};
+
+/* ============ данные ============ */
+function defaultDb(){return{group:'',course:1,students:[]};}
+const S={db:null,days:{},zebras:{},excuses:[],hl:null,date:iso(new Date()),month:ymOf(iso(new Date())),tab:'raport'};
+const curYm=()=>ymOf(iso(new Date()));
+const timers={};
+const readJson=n=>{try{return JSON.parse(FS.read(n))}catch(e){return null}};
+
+function load(){
+  const st=readJson('students.json');
+  S.db=(st&&st.students)?st:defaultDb();
+  if(!st)FS.save('students.json',JSON.stringify(S.db));
+  const exj=readJson('excuses.json');S.excuses=Array.isArray(exj)?exj:[];
+  const files=FS.list();
+  for(const f of files){
+    const m=f.match(/^zebra_(\d{4}-\d{2})\.json$/);
+    if(m){const z=readJson(f);if(z&&z.days){S.zebras[m[1]]=z;for(const d in z.days)S.days[d]=z.days[d];}}
+  }
+  for(const f of files){
+    const m=f.match(/^raport_(\d{4}-\d{2}-\d{2})\.json$/);
+    if(m){const x=readJson(f);if(x&&x.slots)S.days[m[1]]=x;}
+  }
+}
+/* по окончании месяца: убираем ежедневные рапортички, остаётся только зебра */
+function rollover(){
+  const cur=curYm(),months=new Set(),old=[];
+  for(const f of FS.list()){
+    const m=f.match(/^raport_(\d{4}-\d{2})-\d{2}\.json$/);
+    if(m&&m[1]<cur){months.add(m[1]);old.push(f);}
+  }
+  months.forEach(rebuildZebra);
+  old.forEach(f=>FS.del(f));
+  const first=cur+'-01',n0=S.excuses.length;
+  S.excuses=S.excuses.filter(e=>e.to>=first);
+  if(S.excuses.length!==n0)saveExcuses();
+}
+function saveExcuses(){if(S.excuses.length)FS.save('excuses.json',JSON.stringify(S.excuses));else FS.del('excuses.json');}
+function excusedOn(id,d){return S.excuses.some(e=>e.id===id&&d>=e.from&&d<=e.to);}
+/* force=true: ставит уважительную и тем, кто уже отмечен; only — номер одной пары */
+function applyExcusesDay(day,force,only){
+  let ch=false;
+  S.excuses.forEach(e=>{
+    if(day.date<e.from||day.date>e.to)return;
+    day.slots.forEach((sl,i)=>{
+      if(only!=null&&only!==i)return;
+      if(!sl.subject.trim()||(sl.skip||[]).includes(e.id))return;
+      const a=sl.absent.find(x=>x.id===e.id);
+      if(!a){sl.absent.push({id:e.id,name:e.name,ex:true});ch=true;}
+      else if(force&&!a.ex){a.ex=true;ch=true;}
+    });
+  });
+  return ch;
+}
+function getDay(d,create){
+  let x=S.days[d];
+  if(!x&&create)x=S.days[d]={date:d,slots:[0,1,2,3].map(()=>({subject:'',absent:[]}))};
+  return x;
+}
+const isEmptyDay=x=>x.slots.every(s=>!s.subject.trim()&&!s.absent.length);
+function touch(d){
+  clearTimeout(timers[d]);
+  timers[d]=setTimeout(()=>{timers[d]=0;persist(d);},900);
+  updateSummary();
+}
+function persist(d){
+  const x=S.days[d];if(!x)return;
+  if(isEmptyDay(x)){delete S.days[d];FS.del(`raport_${d}.json`);}
+  else FS.save(`raport_${d}.json`,JSON.stringify(x));
+  schedZebra(ymOf(d));
+}
+const dirtyZ=new Set();let zT=0;
+function schedZebra(m){dirtyZ.add(m);clearTimeout(zT);zT=setTimeout(()=>{(window.requestIdleCallback||setTimeout)(flushZebra);},4000);}
+function flushZebra(){clearTimeout(zT);zT=0;[...dirtyZ].forEach(m=>{dirtyZ.delete(m);rebuildZebra(m);});}
+function flushDays(){for(const d in timers){if(timers[d]){clearTimeout(timers[d]);timers[d]=0;persist(d);}}}
+function flush(){flushDays();flushZebra();}
+function rebuildZebra(m){
+  const old=S.zebras[m],cur=m===curYm();
+  const days={};for(const d in S.days)if(ymOf(d)===m)days[d]=S.days[d];
+  const name=`zebra_${m}.json`;
+  if(!Object.keys(days).length){delete S.zebras[m];FS.del(name);return;}
+  const useDb=cur||!old;
+  const z={month:m,group:useDb?S.db.group:old.group,course:useDb?S.db.course:old.course,
+    students:JSON.parse(JSON.stringify(useDb?S.db.students:old.students)),days};
+  S.zebras[m]=z;FS.save(name,JSON.stringify(z));
+}
+function zebraData(m){
+  const cur=m===curYm(),snap=S.zebras[m];
+  const days={};for(const d in S.days)if(ymOf(d)===m)days[d]=S.days[d];
+  const src=(!cur&&snap)?snap:{group:S.db.group,course:S.db.course,students:S.db.students};
+  const students=src.students.map(s=>({...s}));
+  const ids=new Set(students.map(s=>s.id));
+  for(const d in days)for(const sl of days[d].slots)for(const a of sl.absent)
+    if(!ids.has(a.id)){ids.add(a.id);students.push({id:a.id,name:a.name,out:true});}
+  return{group:src.group,course:src.course,students,days};
+}
+function monthDates(m,days){
+  const [y,mo]=m.split('-').map(Number),set=new Set(),n=new Date(y,mo,0).getDate();
+  for(let i=1;i<=n;i++){const dt=new Date(y,mo-1,i);if(dt.getDay()%6!==0)set.add(iso(dt));}
+  for(const d in days)set.add(d);
+  return[...set].sort();
+}
+
+/* ============ модальные окна ============ */
+function openModal(title,node,actions){
+  const ov=el('div','ov'),sh=el('div','sheet'),bar=el('div','bar');
+  sh.append(el('h3','',esc(title)),node);
+  const close=()=>{ov.classList.add('out');setTimeout(()=>ov.remove(),180);};
+  actions.forEach(a=>{const b=el('button','btn '+(a.cls||''),a.t);
+    b.onclick=async()=>{const r=a.fn?await a.fn():undefined;if(r!==false)close();};bar.append(b);});
+  sh.append(bar);ov.append(sh);
+  ov.addEventListener('pointerdown',e=>{if(e.target===ov)close();});
+  document.body.append(ov);return close;
+}
+const ask=text=>new Promise(res=>openModal('Подтверждение',el('p','',esc(text)),
+  [{t:'Отмена',fn:()=>res(false)},{t:'Да',cls:'pri',fn:()=>res(true)}]));
+
+/* ============ поиск студента по фамилии ============ */
+function picker(onPick,ph){
+  const w=el('div','picker'),inp=el('input'),list=el('div','sugg');
+  inp.type='text';inp.placeholder=ph||'Фамилия…';inp.autocomplete='off';list.hidden=true;
+  const find=()=>{
+    const q=inp.value.trim().toLowerCase();if(!q)return[];
+    const all=S.db.students.filter(s=>!s.out&&s.name.toLowerCase().includes(q));
+    return all.sort((a,b)=>(b.name.toLowerCase().startsWith(q)?1:0)-(a.name.toLowerCase().startsWith(q)?1:0)).slice(0,6);
+  };
+  const upd=()=>{
+    const r=find();list.innerHTML='';list.hidden=!r.length;
+    r.forEach(s=>{const b=el('button','',esc(s.name));b.onclick=()=>choose(s);list.append(b);});
+  };
+  const choose=s=>{if(onPick(s)!==false){inp.value='';}upd();};
+  inp.addEventListener('input',upd);
+  inp.addEventListener('keydown',e=>{
+    if(e.key==='Enter'||e.key===','){e.preventDefault();const r=find();
+      if(r.length)choose(r[0]);else if(inp.value.trim())toast(S.db.students.length?'Студент не найден в списке группы':'Сначала добавьте студентов (⚙ на вкладке «Зебра»)');}
+  });
+  inp.addEventListener('blur',()=>setTimeout(()=>{list.hidden=true;},180));
+  w.append(inp,list);return w;
+}
+
+/* ============ вкладка «Рапортичка» ============ */
+function renderRaport(){
+  const v=$('#raport');v.innerHTML='';
+  const dt=parseIso(S.date),dow=dt.getDay();
+  const card=el('div','card'),bar=el('div','datebar');
+  const prev=el('button','btn','‹'),next=el('button','btn','›'),inp=el('input');
+  inp.type='date';inp.value=S.date;
+  const shift=n=>{const d=parseIso(S.date);do{d.setDate(d.getDate()+n);}while(d.getDay()%6===0);S.date=iso(d);renderRaport();};
+  prev.onclick=()=>shift(-1);next.onclick=()=>shift(1);
+  inp.onchange=()=>{if(inp.value){S.date=inp.value;renderRaport();}};
+  bar.append(prev,inp,next);card.append(bar);
+  card.append(el('div','dlabel',`<b>${WDF[dow]}</b>, ${dt.getDate()} ${MONG[dt.getMonth()]} ${dt.getFullYear()}`));
+  if(dow%6===0)card.append(el('div','warn','Выходной день — в зебру он добавится, только если здесь есть отметки.'));
+  if(S.date!==iso(new Date())){const t=el('button','btn sand','Сегодня');t.style.marginTop='8px';t.onclick=()=>{S.date=iso(new Date());renderRaport();};card.append(t);}
+  v.append(card);
+  if(!S.db.students.length){
+    const em=el('div','card empty','<p>Группа пока не создана. Добавьте название группы и список студентов — или импортируйте файл от коллеги.</p>');
+    const b1=el('button','btn pri','⚙ Создать группу');b1.onclick=openSettings;
+    const b2=el('button','btn sand','🔄 Импорт');b2.style.marginLeft='8px';b2.onclick=()=>openTransfer(S.month);
+    em.append(b1,b2);v.append(em);
+  }
+
+  const dl=el('datalist');dl.id='subjects';
+  const subs=new Set();for(const d in S.days)S.days[d].slots.forEach(s=>s.subject.trim()&&subs.add(s.subject.trim()));
+  subs.forEach(s=>dl.append(Object.assign(el('option'),{value:s})));v.append(dl);
+
+  const grid=el('div','grid');
+  grid.append(el('div','gh','Пара'),el('div','gh','Отсутствующие'));
+  const day0=getDay(S.date,false);
+  for(let i=0;i<4;i++){
+    const sc=el('div','cell subj'),num=el('span','num',String(i+1)),si=el('input');
+    si.type='text';si.placeholder='Название пары';si.setAttribute('list','subjects');
+    si.value=day0?day0.slots[i].subject:'';
+    si.oninput=()=>{const day=getDay(S.date,true);day.slots[i].subject=si.value;if(si.value.trim()&&applyExcusesDay(day,false,i))draw();touch(S.date);};
+    sc.append(num,si);
+    const ac=el('div','cell abs'),chips=el('div','chips'),cnt=el('span','cnt');
+    let seen=null;
+    const draw=()=>{
+      const prev=seen;seen=new Set();
+      chips.innerHTML='';
+      const sl=getDay(S.date,false)?.slots[i],tot=S.db.students.filter(s=>!s.out).length,n=sl?sl.absent.length:0;
+      cnt.textContent=n+'/'+tot;cnt.className='cnt'+(n?' on':'');cnt.title='Отсутствует / всего в группе';
+      if(!sl)return;
+      sl.absent.forEach((a,k)=>{
+        seen.add(a.id);
+        const c=el('span','chip'+(a.ex?' ex':'')+(prev&&!prev.has(a.id)?' pop':'')),nm=el('b','',esc(a.name)+(a.ex?' · ув.':'')),x=el('i','','✕');
+        nm.onclick=()=>{a.ex=!a.ex;draw();touch(S.date);};
+        x.onclick=()=>{sl.absent.splice(k,1);if(excusedOn(a.id,S.date))(sl.skip=sl.skip||[]).push(a.id);draw();touch(S.date);};
+        c.append(nm,x);chips.append(c);
+      });
+    };
+    const pk=picker(s=>{
+      const sl=getDay(S.date,true).slots[i];
+      if(!sl.subject.trim()){toast('Сначала впишите название пары');return false;}
+      if(sl.absent.some(a=>a.id===s.id)){toast('Уже отмечен на этой паре');return false;}
+      sl.skip=(sl.skip||[]).filter(q=>q!==s.id);
+      sl.absent.push({id:s.id,name:s.name,ex:false});draw();touch(S.date);
+    },'+ фамилия');
+    draw();ac.append(cnt,chips,pk);grid.append(sc,ac);
+  }
+  v.append(grid);
+  v.append(el('p','hint','Нажмите на фамилию — пропуск станет уважительным (жёлтый). ✕ — убрать.'));
+
+  const all=el('button','btn sand','👥 Студент отсутствовал весь день');all.style.marginBottom='12px';
+  all.onclick=()=>{
+    const box=el('div');box.append(el('p','hint','Студент будет добавлен на все пары, у которых заполнено название.'));
+    const pk=picker(s=>{
+      const day=getDay(S.date,true);let n=0;
+      day.slots.forEach(sl=>{if(sl.subject.trim()&&!sl.absent.some(a=>a.id===s.id)){sl.absent.push({id:s.id,name:s.name,ex:false});n++;}});
+      touch(S.date);if(!n)toast('Нет пар без этого студента');else{toast(`${s.name}: добавлено пар — ${n}`);}
+      renderRaport();return true;
+    },'Фамилия студента');
+    box.append(pk);openModal('На весь день',box,[{t:'Закрыть'}]);
+  };
+  v.append(all);
+  const per=el('button','btn sand','🩺 Уважительная причина (период)');per.style.cssText='display:block;margin-bottom:12px';per.onclick=openExcuse;
+  v.append(per);
+  const sm=el('div','card sum');sm.id='sum';v.append(sm);
+  updateSummary();
+}
+
+/* ============ уважительная причина на период ============ */
+const fmtD=s=>s.slice(8)+'.'+s.slice(5,7)+'.'+s.slice(0,4);
+function openExcuse(){
+  if(!S.db.students.length){toast('Сначала добавьте студентов');return;}
+  const box=el('div');let sel=null;
+  box.append(el('p','hint','Студент будет отмечен уважительным (жёлтым) на всех парах в выбранные дни. Для дней, где пары ещё не вписаны, отметка появится сама, когда вы впишете название пары.'));
+  const chosen=el('div','chips');chosen.append(el('span','hint','Студент не выбран'));
+  box.append(chosen,picker(s=>{sel=s;chosen.innerHTML='';chosen.append(el('span','chip ex','<b>'+esc(s.name)+'</b>'));return true;},'Фамилия студента'));
+  const l1=el('label','','С числа<input type="date" id="xf">'),l2=el('label','','По число<input type="date" id="xt">');
+  l1.style.marginTop='12px';
+  $('#xf',l1).value=S.date;$('#xt',l2).value=S.date;
+  box.append(l1,l2);
+  const list=el('div');
+  const draw=()=>{
+    list.innerHTML='';
+    if(S.excuses.length)list.append(el('p','hint','Уже заданные периоды:'));
+    S.excuses.forEach((e,i)=>{
+      const r=el('div','xrow'),t=el('span','',esc(e.name)+': '+fmtD(e.from)+' – '+fmtD(e.to)),x=el('button','x','✕');
+      x.onclick=()=>{S.excuses.splice(i,1);saveExcuses();draw();toast('Период удалён (уже поставленные отметки остались)');};
+      r.append(t,x);list.append(r);
+    });
+  };
+  draw();box.append(list);
+  openModal('Уважительная причина',box,[{t:'Закрыть'},{t:'Применить',cls:'pri',fn:()=>{
+    const from=$('#xf',l1).value,to=$('#xt',l2).value;
+    if(!sel){toast('Выберите студента');return false;}
+    if(!from||!to||from>to){toast('Проверьте даты');return false;}
+    if((parseIso(to)-parseIso(from))/864e5>120){toast('Слишком большой период (максимум 120 дней)');return false;}
+    S.excuses.push({id:sel.id,name:sel.name,from,to});saveExcuses();
+    let n=0;
+    for(let d=parseIso(from);iso(d)<=to;d.setDate(d.getDate()+1)){
+      const k=iso(d),day=S.days[k];
+      if(day&&applyExcusesDay(day,true)){persist(k);n++;}
+    }
+    flush();renderRaport();
+    toast(n?`${sel.name}: отмечено дней — ${n}`:`${sel.name}: период сохранён, отметки появятся при заполнении пар`);
+  }}]);
+}
+function updateSummary(){
+  const sm=$('#sum');if(!sm)return;
+  const day=getDay(S.date,false);let n=0,ex=0;const who=new Set();
+  if(day)day.slots.forEach(s=>s.absent.forEach(a=>{n++;who.add(a.id);if(a.ex)ex++;}));
+  sm.innerHTML=`<span class="pill">Студентов: ${who.size}</span><span class="pill">Пропусков: ${n} (${n*2} ч.)</span><span class="pill y">Уважительных: ${ex*2} ч.</span><span class="pill s">Неуважительных: ${(n-ex)*2} ч.</span>`;
+}
+
+/* ============ вкладка «Зебра» ============ */
+function academicYear(m){const [y,mo]=m.split('-').map(Number);return mo>=9?`${y}-${y+1}`:`${y-1}-${y}`;}
+function zebraTable(z,m){
+  const dates=monthDates(m,z.days);
+  let h1='<tr><th rowspan="2" class="c1">№</th><th rowspan="2" class="c2">Ф.И.О. студента</th>',h2='<tr>';
+  for(const d of dates){
+    const dt=parseIso(d),mon=dt.getDay()===1,wk=dt.getDay()%6===0,day=z.days[d];
+    h1+=`<th colspan="4" class="${cl('dh','d0',mon&&'mon',wk&&'wk')}"><b>${d.slice(8)}</b><small>${WD[dt.getDay()]}</small></th>`;
+    for(let k=0;k<4;k++){const s=day?day.slots[k].subject:'';h2+=`<th class="${cl('vh',k===0&&'d0',mon&&'mon')}"><span>${esc(s)}</span></th>`;}
+  }
+  h1+='<th rowspan="2" class="tt d0"><span>всего</span></th><th rowspan="2" class="tt"><span>уважительная</span></th><th rowspan="2" class="tt"><span>неуважительная</span></th></tr>';
+  h2+='</tr>';
+  let body='',T=0,E=0;
+  z.students.forEach((s,i)=>{
+    let tot=0,ex=0,cells='';
+    for(const d of dates){
+      const day=z.days[d],mon=parseIso(d).getDay()===1;
+      for(let k=0;k<4;k++){
+        const a=day&&day.slots[k].absent.find(x=>x.id===s.id);
+        if(a){tot++;if(a.ex)ex++;}
+        cells+=`<td class="${cl(a&&'m',a&&a.ex&&'ex',mon&&'mon',k===0&&'d0')}"${a?` data-d="${d}" data-k="${k}"`:''}>${a?'2':''}</td>`;
+      }
+    }
+    T+=tot;E+=ex;
+    body+=`<tr class="${cl(s.out&&'out',S.hl===s.id&&'hl')}" data-id="${esc(s.id)}"><td class="c1">${i+1}</td><td class="c2">${esc(s.name)}</td>${cells}<td class="tt d0">${tot?tot*2:''}</td><td class="tt">${ex?ex*2:''}</td><td class="tt">${tot-ex?(tot-ex)*2:''}</td></tr>`;
+  });
+  return{html:`<table class="zt"><thead>${h1}${h2}</thead><tbody>${body}</tbody></table>`,T:T*2,E:E*2,U:(T-E)*2};
+}
+function zebraTitle(z,m){
+  const mo=Number(m.slice(5))-1;
+  return `ВЕДОМОСТЬ посещаемости студентами учебных занятий<br>группы <b>${esc(z.group||'—')}</b> &nbsp; <b>${z.course}</b> курса &nbsp; за <b>${MON[mo].toUpperCase()}</b> месяц <b>${academicYear(m)}</b> учебного года`;
+}
+function renderZebra(){
+  const v=$('#zebra');v.innerHTML='';
+  const m=S.month,z=zebraData(m),t=zebraTable(z,m);
+  const tools=el('div','ztools');
+  const p=el('button','btn sq','‹'),n=el('button','btn sq','›');
+  const [y,mo]=m.split('-').map(Number);
+  const lab=el('div','month',`${MON[mo-1][0].toUpperCase()+MON[mo-1].slice(1)} ${y}`);
+  const go=k=>{const d=new Date(y,mo-1+k,1);S.month=ymOf(iso(d));renderZebra();};
+  p.onclick=()=>go(-1);n.onclick=()=>go(1);
+  tools.append(p,lab,n);
+  const set=el('button','btn pri','⚙ Группа и студенты');set.onclick=openSettings;
+  const sh=el('button','btn sand','🔄 Импорт/экспорт');sh.onclick=()=>openTransfer(m);
+  const pn=el('button','btn sand','🖼 PNG');pn.onclick=()=>shareZebraPng(m);
+  const pr=el('button','btn pri','🖨 Печать');pr.onclick=()=>printZebra(m);
+  tools.append(set,sh,pn,pr);v.append(tools);
+  v.append(el('div','sum card',`<span class="pill">Всего: ${t.T} ч.</span><span class="pill y">Уважительных: ${t.E} ч.</span><span class="pill s">Неуважительных: ${t.U} ч.</span>`));
+  v.append(el('div','ztitle',zebraTitle(z,m)));
+  const zw=el('div','zwrap',t.html);
+  /* одиночное нажатие на фамилию подсвечивает строку; двойное нажатие: на клетку с «2» меняет уважительную/неуважительную, на фамилию меняет все пропуски студента за месяц */
+  let lastTap={el:null,t:0};
+  const setEx=(id,only)=>{
+    const list=[];
+    for(const d in S.days){if(ymOf(d)!==m)continue;S.days[d].slots.forEach((sl,k)=>{
+      if(only&&(only.d!==d||only.k!==k))return;
+      const a=sl.absent.find(x=>x.id===id);if(a)list.push({d,a});});}
+    if(!list.length)return;
+    const val=only?!list[0].a.ex:list.some(x=>!x.a.ex);
+    const ds=new Set();
+    list.forEach(x=>{if(x.a.ex!==val){x.a.ex=val;ds.add(x.d);}});
+    ds.forEach(d=>{touch(d);});
+    flushDays();
+    const sy=window.scrollY,sl=zw.scrollLeft,st=zw.scrollTop;
+    renderZebra();
+    const nz=$('#zebra .zwrap');if(nz){nz.scrollLeft=sl;nz.scrollTop=st;}window.scrollTo(0,sy);
+  };
+  zw.addEventListener('click',e=>{
+    const td=e.target.closest('td.c1,td.c2,td.m');if(!td)return;
+    const tr=td.parentElement,id=tr.dataset.id,now=Date.now();
+    const dbl=lastTap.el===td&&now-lastTap.t<350;
+    lastTap={el:dbl?null:td,t:now};
+    if(td.classList.contains('m')){
+      if(dbl)setEx(id,{d:td.dataset.d,k:Number(td.dataset.k)});
+      return;
+    }
+    if(dbl){setEx(id);return;}
+    zw.querySelectorAll('tr.hl').forEach(r=>r.classList.remove('hl'));
+    if(S.hl===id){S.hl=null;}else{S.hl=id;tr.classList.add('hl');}
+  });
+  const tip=el('details','tip');
+  tip.innerHTML='<summary>💡 Подсказки по зебре</summary><ul><li><b>Нажать на фамилию</b>: подсветить всю строку студента.</li><li><b>Дважды нажать на «2»</b>: сделать пропуск уважительным (жёлтым). Ещё раз: вернуть обычный.</li><li><b>Дважды нажать на фамилию</b>: все пропуски студента за месяц станут уважительными. Ещё раз: снять отметку.</li></ul>';
+  {
+    /* выпадающая панель поверх таблицы: анимируются только opacity/transform (без пересчёта вёрстки таблицы) */
+    const sm=tip.querySelector('summary'),ul=tip.querySelector('ul');let an=null;
+    const run=opening=>{
+      if(an)an.cancel();
+      if(opening)tip.open=true;
+      sm.classList.toggle('rot',opening);
+      const hid={opacity:0,transform:'translateY(-10px) scale(.97)'},shw={opacity:1,transform:'none'};
+      ul.style.willChange='transform,opacity';
+      const a=an=ul.animate(opening?[hid,shw]:[shw,hid],{duration:opening?300:180,easing:opening?'cubic-bezier(.2,.9,.3,1.1)':'cubic-bezier(.45,0,.9,.6)',fill:'both'});
+      a.onfinish=()=>{ul.style.willChange='';an=null;if(!opening)tip.open=false;a.cancel();};
+    };
+    sm.addEventListener('click',e=>{e.preventDefault();run(!(tip.open&&sm.classList.contains('rot')));});
+    const away=e=>{
+      if(!tip.isConnected){document.removeEventListener('click',away,true);return;}
+      if(tip.open&&sm.classList.contains('rot')&&!tip.contains(e.target))run(false);
+    };
+    document.addEventListener('click',away,true);
+  }
+  v.append(tip,zw);
+}
+
+const stamp=()=>iso(new Date());
+/* ============ iPhone / браузер: сохранение файла через «Поделиться» ============ */
+const IOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+function b64blob(b64,mime){const bin=atob(b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return new Blob([u],{type:mime});}
+function deliver(name,mime,b64){
+  const blob=b64blob(b64,mime);
+  let file=null;try{file=new File([blob],name,{type:mime});}catch(e){}
+  const dl=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},4000);};
+  const CP=window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()?Capacitor.Plugins:null;
+  if(CP&&CP.Filesystem&&CP.Share){
+    (async()=>{try{
+      await CP.Filesystem.writeFile({path:name,data:b64,directory:'CACHE'});
+      const u=await CP.Filesystem.getUri({path:name,directory:'CACHE'});
+      await CP.Share.share({title:name,url:u.uri,dialogTitle:name});
+    }catch(e){if(!(e&&/cancel/i.test(String(e.message||e))))toast('Не удалось сохранить файл');}})();
+    return;
+  }
+  const can=IOS&&file&&navigator.share&&navigator.canShare&&navigator.canShare({files:[file]});
+  if(!can){dl();return;}
+  navigator.share({files:[file],title:name}).catch(e=>{
+    if(e&&e.name==='AbortError')return;
+    const box=el('div');box.append(el('p','hint',esc(name)));
+    const b=el('button','btn pri opt','📤 Сохранить или отправить<small>Откроется меню: «Сохранить в Файлы», AirDrop, мессенджеры</small>');
+    box.append(b);const close=openModal('Файл готов',box,[{t:'Отмена'}]);
+    b.onclick=()=>{navigator.share({files:[file],title:name}).then(close).catch(er=>{close();if(!er||er.name!=='AbortError')dl();});};
+  });
+}
+try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();}catch(e){}
+
+const b64utf8=s=>btoa(unescape(encodeURIComponent(s)));
+/* выбор: куда сохранить файл */
+function saveDialog(title,name,mime,b64,local){
+  if(!B){local();return;}
+  const box=el('div');
+  const a=el('button','btn pri opt','📁 Выбрать место и имя<small>Откроется системный выбор папки</small>');
+  const b=el('button','btn sand opt','📤 В «ЗЕБРА - ЛМК» и отправить<small>Сохранить в папку приложения и открыть «Поделиться»</small>');
+  box.append(el('p','hint',esc(name)),a,b);
+  const close=openModal(title,box,[{t:'Отмена'}]);
+  a.onclick=()=>{close();if(!FS.saveAs(name,mime,b64))toast('Не удалось открыть выбор папки');};
+  b.onclick=()=>{close();local();};
+}
+function exportZebra(m){
+  const z=zebraData(m);
+  const txt=JSON.stringify({app:'zeboid',v:1,month:m,group:z.group,course:z.course,students:z.students,days:z.days,excuses:S.excuses});
+  const name=`zeboid_${m}_сохранено_${stamp()}.json`;
+  saveDialog('Куда сохранить экспорт',name,'application/json',b64utf8(txt),()=>{
+    if(B){
+      if(!FS.save(name,txt)){toast('Не удалось сохранить файл');return;}
+      FS.share(name);toast('Файл сохранён в папку «ЗЕБРА - ЛМК»');
+    }else{
+      deliver(name,'application/json',b64utf8(txt));
+    }
+  });
+}
+function openTransfer(m){
+  const box=el('div');
+  box.append(el('p','hint','Экспорт создаёт один файл с группой, студентами и всеми пропусками выбранного месяца. '+(B?'Файл сохраняется в папку «Загрузки» на телефоне (подпапка «ЗЕБРА - ЛМК»), оттуда его можно переслать. Получатель кладёт файл в «Загрузки»':'Откроется меню «Поделиться»: выберите «Сохранить в Файлы» или отправьте файл в мессенджер. Получатель сохраняет файл в «Файлы»')+' и выбирает его через «Импорт», зебра и рапортичка заполнятся сами.'));
+  const ex=el('button','btn pri','📤 Экспортировать: '+MON[Number(m.slice(5))-1]+' '+m.slice(0,4));
+  
+  const fi=el('input');fi.type='file';fi.accept='.json,application/json,*/*';fi.style.display='none';
+  const im=el('button','btn sand opt','📥 Выбрать файл<small>Любая папка телефона, например «Файлы» или «Загрузки»</small>');
+  im.onclick=()=>fi.click();
+  fi.onchange=()=>{
+    const f=fi.files&&fi.files[0];if(!f)return;
+    const r=new FileReader();r.onload=()=>{close();importData(String(r.result));};
+    r.onerror=()=>toast('Не удалось прочитать файл');r.readAsText(f);
+  };
+  let close=()=>{};
+  ex.onclick=()=>{close();exportZebra(m);};
+  ex.className='btn pri opt';
+  box.append(ex,im,fi);
+  const loc=FS.list().filter(f=>/^zeboid_.*\.json$/.test(f)).sort().reverse();
+  if(B&&loc.length){
+    box.append(el('p','hint','Файлы в «ЗЕБРА - ЛМК»:'));
+    loc.slice(0,6).forEach(f=>{
+      const b=el('button','btn opt',esc(f));b.onclick=()=>{const t=FS.read(f);close();if(t)importData(t);else toast('Не удалось прочитать файл');};
+      box.append(b);
+    });
+  }
+  close=openModal('Импорт и экспорт',box,[{t:'Закрыть'}]);
+}
+async function importData(txt){
+  let o;try{o=JSON.parse(txt);}catch(e){toast('Файл повреждён');return;}
+  if(!o||o.app!=='zeboid'||!/^\d{4}-\d{2}$/.test(o.month||'')||!Array.isArray(o.students)||!o.days||typeof o.days!=='object'){toast('Это не файл Зеброида');return;}
+  flush();
+  let map={};
+  const m=o.month,cur=curYm(),group=String(o.group||'').trim(),course=o.course||S.db.course;
+  const days={};
+  for(const d in o.days){const x=o.days[d];
+    if(ymOf(d)===m&&x&&Array.isArray(x.slots)&&x.slots.length===4)days[d]={date:d,slots:x.slots.map(s=>({subject:String(s.subject||''),absent:(s.absent||[]).map(a=>({id:a.id,name:String(a.name||''),ex:!!a.ex}))}))};}
+  const nd=Object.keys(days).length;
+  if(!nd){toast('В файле нет данных за месяц');return;}
+  const hasDb=!!(S.db.group.trim()||S.db.students.length);
+  const same=!hasDb||group===S.db.group.trim();
+  if(!same){
+    const ok=await ask(`Группа в файле («${group}») отличается от вашей («${S.db.group}»). Ваша группа и студенты будут заменены на данные из файла, а отметки текущего месяца очищены. Продолжить?`);
+    if(!ok)return;
+    for(const mm of new Set(Object.keys(S.days).map(ymOf)))if(mm!==cur)rebuildZebra(mm);
+    for(const d of Object.keys(S.days))if(ymOf(d)===cur){delete S.days[d];FS.del(`raport_${d}.json`);}
+    S.db={group,course,students:[]};S.excuses=[];saveExcuses();
+  }else{
+    if(!S.db.group.trim())S.db.group=group;
+    if(o.course)S.db.course=course;
+  }
+  /* студенты: объединяем по ФИО, id приводим к своим */
+  const byName={};S.db.students.forEach(x=>byName[x.name.trim().toLowerCase()]=x);
+  o.students.forEach(x=>{const k=String(x.name||'').trim().toLowerCase();if(!k)return;let t=byName[k];
+    if(!t){t={id:(x.id&&!S.db.students.some(q=>q.id===x.id))?x.id:uid(),name:String(x.name).trim(),out:!!x.out};S.db.students.push(t);byName[k]=t;}map[x.id]=t.id;});
+  for(const d in days)days[d].slots.forEach(sl=>sl.absent.forEach(a=>{
+    const t=byName[a.name.trim().toLowerCase()];a.id=map[a.id]||(t&&t.id)||a.id;}));
+  /* данные месяца заменяются данными из файла */
+  for(const d of Object.keys(S.days))if(ymOf(d)===m){delete S.days[d];FS.del(`raport_${d}.json`);}
+  Object.assign(S.days,days);
+  FS.save('students.json',JSON.stringify(S.db));
+  if(m===cur){
+    for(const d in days)FS.save(`raport_${d}.json`,JSON.stringify(days[d]));
+    rebuildZebra(m);
+  }else{
+    /* прошлый месяц: сохраняем готовую зебру */
+    const z={month:m,group,course,students:o.students.map(x=>({id:map[x.id]||x.id,name:String(x.name||'').trim(),out:!!x.out})),days};
+    S.zebras[m]=z;
+    if(!FS.save(`zebra_${m}.json`,JSON.stringify(z))){toast('Не удалось записать файл зебры');}
+  }
+  if(Array.isArray(o.excuses)&&m===cur){
+    o.excuses.forEach(e=>{
+      if(!e||!e.id||!/^\d{4}-\d{2}-\d{2}$/.test(e.from||'')||!/^\d{4}-\d{2}-\d{2}$/.test(e.to||''))return;
+      const id=map[e.id]||e.id;
+      if(!S.excuses.some(x=>x.id===id&&x.from===e.from&&x.to===e.to))S.excuses.push({id,name:String(e.name||''),from:e.from,to:e.to});
+    });
+    saveExcuses();
+  }
+  S.month=m;updateSub();renderZebra();renderRaport();
+  toast(`Импортировано дней: ${nd}`);
+}
+function zebraPng(m){
+  const z=zebraData(m),dates=monthDates(m,z.days),n=z.students.length;
+  const NUM=34,NAME=150,CW=22,RH=28,H1=46,H2=150,TW=38,TOP=80;
+  const W=NUM+NAME+dates.length*4*CW+TW*3+2,H=TOP+H1+H2+n*RH+2;
+  let sc=2;if(W*sc>9000)sc=9000/W;
+  const cv=document.createElement('canvas');cv.width=Math.round(W*sc);cv.height=Math.round(H*sc);
+  const c=cv.getContext('2d');c.scale(sc,sc);
+  const F='system-ui,"Segoe UI",Roboto,sans-serif',INK='"Segoe Print","Bradley Hand",cursive';
+  const rect=(x,y,w,h,f)=>{c.fillStyle=f;c.fillRect(x,y,w,h);};
+  const line=(x1,y1,x2,y2,w,col)=>{c.strokeStyle=col||'#9aa5ae';c.lineWidth=w||1;c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke();};
+  const vtext=(t,x,y,maxW,font,col)=>{
+    c.save();c.font=font;c.fillStyle=col;let s=t;
+    while(s.length>1&&c.measureText(s).width>maxW)s=s.slice(0,-1);
+    if(s!==t)s=s.slice(0,-1)+'…';
+    c.translate(x,y);c.rotate(-Math.PI/2);c.textAlign='left';c.textBaseline='middle';c.fillText(s,0,0);c.restore();
+  };
+  rect(0,0,W,H,'#fff');
+  c.textBaseline='middle';c.textAlign='center';c.fillStyle='#111';
+  c.font='bold 20px '+F;c.fillText('ВЕДОМОСТЬ посещаемости студентами учебных занятий',W/2,26);
+  const mo=Number(m.slice(5))-1;
+  c.font='16px '+F;c.fillText(`группы ${z.group||'—'}     ${z.course} курса     за ${MON[mo].toUpperCase()} месяц ${academicYear(m)} учебного года`,W/2,56);
+  const y0=TOP,yB=y0+H1+H2,xT=NUM+NAME+dates.length*4*CW,colX=i=>NUM+NAME+i*CW;
+  /* фон: понедельники серые, выходные розовые */
+  dates.forEach((d,di)=>{const dow=parseIso(d).getDay(),x=colX(di*4);
+    if(dow===1)rect(x,y0,4*CW,H-y0,'#e3e8ec');
+    if(dow%6===0)rect(x,y0,4*CW,H1,'#f3d9d4');});
+  /* строки студентов и отметки */
+  z.students.forEach((s,i)=>{
+    const y=yB+i*RH;
+    c.fillStyle='#111';c.textAlign='center';c.font='13px '+F;c.fillText(String(i+1),NUM/2,y+RH/2);
+    c.textAlign='left';c.fillText(s.name,NUM+6,y+RH/2);
+    if(s.out)line(NUM+6,y+RH/2,NUM+6+c.measureText(s.name).width,y+RH/2,1.2,'#555');
+    let tot=0,ex=0;
+    dates.forEach((d,di)=>{const day=z.days[d];
+      for(let k=0;k<4;k++){
+        const a=day&&day.slots[k].absent.find(q=>q.id===s.id);if(!a)continue;
+        tot++;const x=colX(di*4+k);
+        if(a.ex){ex++;rect(x,y,CW,RH,'#ffe35a');}
+        c.fillStyle='#1f3fbf';c.font='bold 17px '+INK;c.textAlign='center';c.fillText('2',x+CW/2,y+RH/2+1);
+      }});
+    c.fillStyle='#111';c.font='bold 13px '+F;c.textAlign='center';
+    [tot,ex,tot-ex].forEach((v,j)=>{if(v)c.fillText(String(v*2),xT+j*TW+TW/2,y+RH/2);});
+  });
+  /* линии */
+  for(let i=0;i<=n;i++)line(0,yB+i*RH,W-1,yB+i*RH,1);
+  for(let i=0;i<=dates.length*4;i++){const x=colX(i),big=i%4===0;line(x,y0+H1,x,H-1,big?2:1,big?'#5d6b78':'#9aa5ae');}
+  for(let di=0;di<=dates.length;di++){const x=colX(di*4);line(x,y0,x,y0+H1,2,'#5d6b78');}
+  line(0,y0,W-1,y0,2,'#5d6b78');line(0,y0+H1,W-1,y0+H1,1.5,'#5d6b78');line(0,yB,W-1,yB,2,'#5d6b78');line(0,H-1,W-1,H-1,2,'#5d6b78');
+  line(1,y0,1,H-1,2,'#5d6b78');line(NUM,y0,NUM,H-1,1.5,'#5d6b78');line(NUM+NAME,y0,NUM+NAME,H-1,2,'#5d6b78');
+  for(let j=0;j<=3;j++)line(xT+j*TW,y0,xT+j*TW,H-1,2,'#5d6b78');
+  /* заголовки */
+  c.fillStyle='#111';c.textAlign='center';c.font='bold 13px '+F;
+  c.fillText('№',NUM/2,y0+(H1+H2)/2);c.fillText('Ф.И.О. студента',NUM+NAME/2,y0+(H1+H2)/2);
+  dates.forEach((d,di)=>{
+    const dt=parseIso(d),day=z.days[d],xx=colX(di*4);
+    c.fillStyle='#111';c.textAlign='center';c.font='bold 15px '+F;c.fillText(d.slice(8),xx+2*CW,y0+15);
+    c.font='12px '+F;c.fillStyle='#445';c.fillText(WD[dt.getDay()],xx+2*CW,y0+33);
+    for(let k=0;k<4;k++){const t=day?day.slots[k].subject:'';if(t)vtext(t,xx+k*CW+CW/2,yB-6,H2-12,'12px '+INK,'#1f3fbf');}
+  });
+  ['всего','уважительная','неуважительная'].forEach((t,j)=>vtext(t,xT+j*TW+TW/2,yB-8,H2-12,'bold 13px '+F,'#111'));
+  return cv.toDataURL('image/png').split(',')[1];
+}
+function shareZebraPng(m){
+  let b64;
+  try{b64=zebraPng(m);}catch(e){toast('Не удалось создать изображение');return;}
+  const name=`zebra_${m}_сохранено_${stamp()}.png`;
+  saveDialog('Куда сохранить PNG',name,'image/png',b64,()=>{
+    if(B){
+      if(!FS.saveImg(name,b64)){toast('Не удалось сохранить файл');return;}
+      FS.share(name);toast('PNG сохранён в папку «ЗЕБРА - ЛМК»');
+    }else{
+      deliver(name,'image/png',b64);
+    }
+  });
+}
+
+
+/* ============ печать: заполненный docx по шаблону зебры ============ */
+const DX_HEAD="<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?><w:document mc:Ignorable=\"w14 w15 wp14\" xmlns:wpc=\"http://schemas.microsoft.com/office/word/2010/wordprocessingCanvas\" xmlns:mc=\"http://schemas.openxmlformats.org/markup-compatibility/2006\" xmlns:o=\"urn:schemas-microsoft-com:office:office\" xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\" xmlns:m=\"http://schemas.openxmlformats.org/officeDocument/2006/math\" xmlns:v=\"urn:schemas-microsoft-com:vml\" xmlns:wp14=\"http://schemas.microsoft.com/office/word/2010/wordprocessingDrawing\" xmlns:wp=\"http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing\" xmlns:w10=\"urn:schemas-microsoft-com:office:word\" xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\" xmlns:w14=\"http://schemas.microsoft.com/office/word/2010/wordml\" xmlns:w15=\"http://schemas.microsoft.com/office/word/2012/wordml\" xmlns:wpg=\"http://schemas.microsoft.com/office/word/2010/wordprocessingGroup\" xmlns:wpi=\"http://schemas.microsoft.com/office/word/2010/wordprocessingInk\" xmlns:wne=\"http://schemas.microsoft.com/office/word/2006/wordml\" xmlns:wps=\"http://schemas.microsoft.com/office/word/2010/wordprocessingShape\" xmlns:cx=\"http://schemas.microsoft.com/office/drawing/2014/chartex\" xmlns:cx1=\"http://schemas.microsoft.com/office/drawing/2015/9/8/chartex\" xmlns:cx2=\"http://schemas.microsoft.com/office/drawing/2015/10/21/chartex\" xmlns:cx3=\"http://schemas.microsoft.com/office/drawing/2016/5/9/chartex\" xmlns:cx4=\"http://schemas.microsoft.com/office/drawing/2016/5/10/chartex\" xmlns:cx5=\"http://schemas.microsoft.com/office/drawing/2016/5/11/chartex\" xmlns:cx6=\"http://schemas.microsoft.com/office/drawing/2016/5/12/chartex\" xmlns:cx7=\"http://schemas.microsoft.com/office/drawing/2016/5/13/chartex\" xmlns:cx8=\"http://schemas.microsoft.com/office/drawing/2016/5/14/chartex\" xmlns:aink=\"http://schemas.microsoft.com/office/drawing/2016/ink\" xmlns:am3d=\"http://schemas.microsoft.com/office/drawing/2017/model3d\" xmlns:w16cex=\"http://schemas.microsoft.com/office/word/2018/wordml/cex\" xmlns:w16cid=\"http://schemas.microsoft.com/office/word/2016/wordml/cid\" xmlns:w16=\"http://schemas.microsoft.com/office/word/2018/wordml\" xmlns:w16sdtdh=\"http://schemas.microsoft.com/office/word/2020/wordml/sdtdatahash\" xmlns:w16se=\"http://schemas.microsoft.com/office/word/2015/wordml/symex\"><w:body>";
+const DX_TAIL="<w:p><w:pPr><w:pStyle w:val=\"tiny\"/></w:pPr></w:p><w:sectPr><w:pgSz w:w=\"16838\" w:h=\"11906\" w:orient=\"landscape\"/><w:pgMar w:top=\"510\" w:right=\"624\" w:bottom=\"510\" w:left=\"624\" w:header=\"0\" w:footer=\"0\" w:gutter=\"0\"/><w:pgNumType/><w:docGrid w:linePitch=\"360\"/></w:sectPr></w:body></w:document>";
+const DX_PARTS={"[Content_Types].xml":"PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz48VHlwZXMgeG1sbnM9Imh0dHA6Ly9zY2hlbWFzLm9wZW54bWxmb3JtYXRzLm9yZy9wYWNrYWdlLzIwMDYvY29udGVudC10eXBlcyI+PERlZmF1bHQgQ29udGVudFR5cGU9ImltYWdlL3BuZyIgRXh0ZW5zaW9uPSJwbmciLz48RGVmYXVsdCBDb250ZW50VHlwZT0iaW1hZ2UvanBlZyIgRXh0ZW5zaW9uPSJqcGVnIi8+PERlZmF1bHQgQ29udGVudFR5cGU9ImltYWdlL2pwZWciIEV4dGVuc2lvbj0ianBnIi8+PERlZmF1bHQgQ29udGVudFR5cGU9ImltYWdlL2JtcCIgRXh0ZW5zaW9uPSJibXAiLz48RGVmYXVsdCBDb250ZW50VHlwZT0iaW1hZ2UvZ2lmIiBFeHRlbnNpb249ImdpZiIvPjxEZWZhdWx0IENvbnRlbnRUeXBlPSJpbWFnZS9zdmcreG1sIiBFeHRlbnNpb249InN2ZyIvPjxEZWZhdWx0IENvbnRlbnRUeXBlPSJhcHBsaWNhdGlvbi92bmQub3BlbnhtbGZvcm1hdHMtcGFja2FnZS5yZWxhdGlvbnNoaXBzK3htbCIgRXh0ZW5zaW9uPSJyZWxzIi8+PERlZmF1bHQgQ29udGVudFR5cGU9ImFwcGxpY2F0aW9uL3htbCIgRXh0ZW5zaW9uPSJ4bWwiLz48RGVmYXVsdCBDb250ZW50VHlwZT0iYXBwbGljYXRpb24vdm5kLm9wZW54bWxmb3JtYXRzLW9mZmljZWRvY3VtZW50Lm9iZnVzY2F0ZWRGb250IiBFeHRlbnNpb249Im9kdHRmIi8+PE92ZXJyaWRlIENvbnRlbnRUeXBlPSJhcHBsaWNhdGlvbi92bmQub3BlbnhtbGZvcm1hdHMtb2ZmaWNlZG9jdW1lbnQud29yZHByb2Nlc3NpbmdtbC5kb2N1bWVudC5tYWluK3htbCIgUGFydE5hbWU9Ii93b3JkL2RvY3VtZW50LnhtbCIvPjxPdmVycmlkZSBDb250ZW50VHlwZT0iYXBwbGljYXRpb24vdm5kLm9wZW54bWxmb3JtYXRzLW9mZmljZWRvY3VtZW50LndvcmRwcm9jZXNzaW5nbWwuc3R5bGVzK3htbCIgUGFydE5hbWU9Ii93b3JkL3N0eWxlcy54bWwiLz48T3ZlcnJpZGUgQ29udGVudFR5cGU9ImFwcGxpY2F0aW9uL3ZuZC5vcGVueG1sZm9ybWF0cy1wYWNrYWdlLmNvcmUtcHJvcGVydGllcyt4bWwiIFBhcnROYW1lPSIvZG9jUHJvcHMvY29yZS54bWwiLz48T3ZlcnJpZGUgQ29udGVudFR5cGU9ImFwcGxpY2F0aW9uL3ZuZC5vcGVueG1sZm9ybWF0cy1vZmZpY2Vkb2N1bWVudC5jdXN0b20tcHJvcGVydGllcyt4bWwiIFBhcnROYW1lPSIvZG9jUHJvcHMvY3VzdG9tLnhtbCIvPjxPdmVycmlkZSBDb250ZW50VHlwZT0iYXBwbGljYXRpb24vdm5kLm9wZW54bWxmb3JtYXRzLW9mZmljZWRvY3VtZW50LmV4dGVuZGVkLXByb3BlcnRpZXMreG1sIiBQYXJ0TmFtZT0iL2RvY1Byb3BzL2FwcC54bWwiLz48T3ZlcnJpZGUgQ29udGVudFR5cGU9ImFwcGxpY2F0aW9uL3ZuZC5vcGVueG1sZm9ybWF0cy1vZmZpY2Vkb2N1bWVudC53b3JkcHJvY2Vzc2luZ21sLm51bWJlcmluZyt4bWwiIFBhcnROYW1lPSIvd29yZC9udW1iZXJpbmcueG1sIi8+PE92ZXJyaWRlIENvbnRlbnRUeXBlPSJhcHBsaWNhdGlvbi92bmQub3BlbnhtbGZvcm1hdHMtb2ZmaWNlZG9jdW1lbnQud29yZHByb2Nlc3NpbmdtbC5mb290bm90ZXMreG1sIiBQYXJ0TmFtZT0iL3dvcmQvZm9vdG5vdGVzLnhtbCIvPjxPdmVycmlkZSBDb250ZW50VHlwZT0iYXBwbGljYXRpb24vdm5kLm9wZW54bWxmb3JtYXRzLW9mZmljZWRvY3VtZW50LndvcmRwcm9jZXNzaW5nbWwuZW5kbm90ZXMreG1sIiBQYXJ0TmFtZT0iL3dvcmQvZW5kbm90ZXMueG1sIi8+PE92ZXJyaWRlIENvbnRlbnRUeXBlPSJhcHBsaWNhdGlvbi92bmQub3BlbnhtbGZvcm1hdHMtb2ZmaWNlZG9jdW1lbnQud29yZHByb2Nlc3NpbmdtbC5zZXR0aW5ncyt4bWwiIFBhcnROYW1lPSIvd29yZC9zZXR0aW5ncy54bWwiLz48T3ZlcnJpZGUgQ29udGVudFR5cGU9ImFwcGxpY2F0aW9uL3ZuZC5vcGVueG1sZm9ybWF0cy1vZmZpY2Vkb2N1bWVudC53b3JkcHJvY2Vzc2luZ21sLmNvbW1lbnRzK3htbCIgUGFydE5hbWU9Ii93b3JkL2NvbW1lbnRzLnhtbCIvPjxPdmVycmlkZSBDb250ZW50VHlwZT0iYXBwbGljYXRpb24vdm5kLm9wZW54bWxmb3JtYXRzLW9mZmljZWRvY3VtZW50LndvcmRwcm9jZXNzaW5nbWwuZm9udFRhYmxlK3htbCIgUGFydE5hbWU9Ii93b3JkL2ZvbnRUYWJsZS54bWwiLz48L1R5cGVzPg==","_rels/.rels":"PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz48UmVsYXRpb25zaGlwcyB4bWxucz0iaHR0cDovL3NjaGVtYXMub3BlbnhtbGZvcm1hdHMub3JnL3BhY2thZ2UvMjAwNi9yZWxhdGlvbnNoaXBzIj48UmVsYXRpb25zaGlwIElkPSJySWQxIiBUeXBlPSJodHRwOi8vc2NoZW1hcy5vcGVueG1sZm9ybWF0cy5vcmcvb2ZmaWNlRG9jdW1lbnQvMjAwNi9yZWxhdGlvbnNoaXBzL29mZmljZURvY3VtZW50IiBUYXJnZXQ9IndvcmQvZG9jdW1lbnQueG1sIi8+PFJlbGF0aW9uc2hpcCBJZD0icklkMiIgVHlwZT0iaHR0cDovL3NjaGVtYXMub3BlbnhtbGZvcm1hdHMub3JnL3BhY2thZ2UvMjAwNi9yZWxhdGlvbnNoaXBzL21ldGFkYXRhL2NvcmUtcHJvcGVydGllcyIgVGFyZ2V0PSJkb2NQcm9wcy9jb3JlLnhtbCIvPjxSZWxhdGlvbnNoaXAgSWQ9InJJZDMiIFR5cGU9Imh0dHA6Ly9zY2hlbWFzLm9wZW54bWxmb3JtYXRzLm9yZy9vZmZpY2VEb2N1bWVudC8yMDA2L3JlbGF0aW9uc2hpcHMvZXh0ZW5kZWQtcHJvcGVydGllcyIgVGFyZ2V0PSJkb2NQcm9wcy9hcHAueG1sIi8+PFJlbGF0aW9uc2hpcCBJZD0icklkNCIgVHlwZT0iaHR0cDovL3NjaGVtYXMub3BlbnhtbGZvcm1hdHMub3JnL29mZmljZURvY3VtZW50LzIwMDYvcmVsYXRpb25zaGlwcy9jdXN0b20tcHJvcGVydGllcyIgVGFyZ2V0PSJkb2NQcm9wcy9jdXN0b20ueG1sIi8+PC9SZWxhdGlvbnNoaXBzPg==","docProps/app.xml":"PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiIHN0YW5kYWxvbmU9InllcyI/PjxQcm9wZXJ0aWVzIHhtbG5zPSJodHRwOi8vc2NoZW1hcy5vcGVueG1sZm9ybWF0cy5vcmcvb2ZmaWNlRG9jdW1lbnQvMjAwNi9leHRlbmRlZC1wcm9wZXJ0aWVzIiB4bWxuczp2dD0iaHR0cDovL3NjaGVtYXMub3BlbnhtbGZvcm1hdHMub3JnL29mZmljZURvY3VtZW50LzIwMDYvZG9jUHJvcHNWVHlwZXMiLz4=","docProps/core.xml":"PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiIHN0YW5kYWxvbmU9InllcyI/PjxjcDpjb3JlUHJvcGVydGllcyB4bWxuczpjcD0iaHR0cDovL3NjaGVtYXMub3BlbnhtbGZvcm1hdHMub3JnL3BhY2thZ2UvMjAwNi9tZXRhZGF0YS9jb3JlLXByb3BlcnRpZXMiIHhtbG5zOmRjPSJodHRwOi8vcHVybC5vcmcvZGMvZWxlbWVudHMvMS4xLyIgeG1sbnM6ZGN0ZXJtcz0iaHR0cDovL3B1cmwub3JnL2RjL3Rlcm1zLyIgeG1sbnM6ZGNtaXR5cGU9Imh0dHA6Ly9wdXJsLm9yZy9kYy9kY21pdHlwZS8iIHhtbG5zOnhzaT0iaHR0cDovL3d3dy53My5vcmcvMjAwMS9YTUxTY2hlbWEtaW5zdGFuY2UiPjxkYzp0aXRsZT7QktC10LTQvtC80L7RgdGC0Ywg0L/QvtGB0LXRidCw0LXQvNC+0YHRgtC4PC9kYzp0aXRsZT48Y3A6bGFzdE1vZGlmaWVkQnk+VW4tbmFtZWQ8L2NwOmxhc3RNb2RpZmllZEJ5PjxjcDpyZXZpc2lvbj4xPC9jcDpyZXZpc2lvbj48ZGN0ZXJtczpjcmVhdGVkIHhzaTp0eXBlPSJkY3Rlcm1zOlczQ0RURiI+MjAyNi0xMC0zMFQxNzo1NDozMC42NDhaPC9kY3Rlcm1zOmNyZWF0ZWQ+PGRjdGVybXM6bW9kaWZpZWQgeHNpOnR5cGU9ImRjdGVybXM6VzNDRFRGIj4yMDI2LTEwLTMwVDE3OjU0OjMwLjY0OVo8L2RjdGVybXM6bW9kaWZpZWQ+PC9jcDpjb3JlUHJvcGVydGllcz4=","docProps/custom.xml":"PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiIHN0YW5kYWxvbmU9InllcyI/PjxQcm9wZXJ0aWVzIHhtbG5zPSJodHRwOi8vc2NoZW1hcy5vcGVueG1sZm9ybWF0cy5vcmcvb2ZmaWNlRG9jdW1lbnQvMjAwNi9jdXN0b20tcHJvcGVydGllcyIgeG1sbnM6dnQ9Imh0dHA6Ly9zY2hlbWFzLm9wZW54bWxmb3JtYXRzLm9yZy9vZmZpY2VEb2N1bWVudC8yMDA2L2RvY1Byb3BzVlR5cGVzIi8+","word/_rels/comments.xml.rels":"PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz48UmVsYXRpb25zaGlwcyB4bWxucz0iaHR0cDovL3NjaGVtYXMub3BlbnhtbGZvcm1hdHMub3JnL3BhY2thZ2UvMjAwNi9yZWxhdGlvbnNoaXBzIi8+","word/_rels/document.xml.rels":"PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz48UmVsYXRpb25zaGlwcyB4bWxucz0iaHR0cDovL3NjaGVtYXMub3BlbnhtbGZvcm1hdHMub3JnL3BhY2thZ2UvMjAwNi9yZWxhdGlvbnNoaXBzIj48UmVsYXRpb25zaGlwIElkPSJySWQxIiBUeXBlPSJodHRwOi8vc2NoZW1hcy5vcGVueG1sZm9ybWF0cy5vcmcvb2ZmaWNlRG9jdW1lbnQvMjAwNi9yZWxhdGlvbnNoaXBzL3N0eWxlcyIgVGFyZ2V0PSJzdHlsZXMueG1sIi8+PFJlbGF0aW9uc2hpcCBJZD0icklkMiIgVHlwZT0iaHR0cDovL3NjaGVtYXMub3BlbnhtbGZvcm1hdHMub3JnL29mZmljZURvY3VtZW50LzIwMDYvcmVsYXRpb25zaGlwcy9udW1iZXJpbmciIFRhcmdldD0ibnVtYmVyaW5nLnhtbCIvPjxSZWxhdGlvbnNoaXAgSWQ9InJJZDMiIFR5cGU9Imh0dHA6Ly9zY2hlbWFzLm9wZW54bWxmb3JtYXRzLm9yZy9vZmZpY2VEb2N1bWVudC8yMDA2L3JlbGF0aW9uc2hpcHMvZm9vdG5vdGVzIiBUYXJnZXQ9ImZvb3Rub3Rlcy54bWwiLz48UmVsYXRpb25zaGlwIElkPSJySWQ0IiBUeXBlPSJodHRwOi8vc2NoZW1hcy5vcGVueG1sZm9ybWF0cy5vcmcvb2ZmaWNlRG9jdW1lbnQvMjAwNi9yZWxhdGlvbnNoaXBzL2VuZG5vdGVzIiBUYXJnZXQ9ImVuZG5vdGVzLnhtbCIvPjxSZWxhdGlvbnNoaXAgSWQ9InJJZDUiIFR5cGU9Imh0dHA6Ly9zY2hlbWFzLm9wZW54bWxmb3JtYXRzLm9yZy9vZmZpY2VEb2N1bWVudC8yMDA2L3JlbGF0aW9uc2hpcHMvc2V0dGluZ3MiIFRhcmdldD0ic2V0dGluZ3MueG1sIi8+PFJlbGF0aW9uc2hpcCBJZD0icklkNiIgVHlwZT0iaHR0cDovL3NjaGVtYXMub3BlbnhtbGZvcm1hdHMub3JnL29mZmljZURvY3VtZW50LzIwMDYvcmVsYXRpb25zaGlwcy9jb21tZW50cyIgVGFyZ2V0PSJjb21tZW50cy54bWwiLz48UmVsYXRpb25zaGlwIElkPSJySWQ3IiBUeXBlPSJodHRwOi8vc2NoZW1hcy5vcGVueG1sZm9ybWF0cy5vcmcvb2ZmaWNlRG9jdW1lbnQvMjAwNi9yZWxhdGlvbnNoaXBzL2ZvbnRUYWJsZSIgVGFyZ2V0PSJmb250VGFibGUueG1sIi8+PC9SZWxhdGlvbnNoaXBzPg==","word/_rels/endnotes.xml.rels":"PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz48UmVsYXRpb25zaGlwcyB4bWxucz0iaHR0cDovL3NjaGVtYXMub3BlbnhtbGZvcm1hdHMub3JnL3BhY2thZ2UvMjAwNi9yZWxhdGlvbnNoaXBzIi8+","word/_rels/fontTable.xml.rels":"PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz48UmVsYXRpb25zaGlwcyB4bWxucz0iaHR0cDovL3NjaGVtYXMub3BlbnhtbGZvcm1hdHMub3JnL3BhY2thZ2UvMjAwNi9yZWxhdGlvbnNoaXBzIi8+","word/_rels/footnotes.xml.rels":"PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz48UmVsYXRpb25zaGlwcyB4bWxucz0iaHR0cDovL3NjaGVtYXMub3BlbnhtbGZvcm1hdHMub3JnL3BhY2thZ2UvMjAwNi9yZWxhdGlvbnNoaXBzIi8+","word/comments.xml":"PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiIHN0YW5kYWxvbmU9InllcyI/Pjx3OmNvbW1lbnRzIHhtbG5zOmN4PSJodHRwOi8vc2NoZW1hcy5taWNyb3NvZnQuY29tL29mZmljZS9kcmF3aW5nLzIwMTQvY2hhcnRleCIgeG1sbnM6Y3gxPSJodHRwOi8vc2NoZW1hcy5taWNyb3NvZnQuY29tL29mZmljZS9kcmF3aW5nLzIwMTUvOS84L2NoYXJ0ZXgiIHhtbG5zOmN4Mj0iaHR0cDovL3NjaGVtYXMubWljcm9zb2Z0LmNvbS9vZmZpY2UvZHJhd2luZy8yMDE1LzEwLzIxL2NoYXJ0ZXgiIHhtbG5zOmN4Mz0iaHR0cDovL3NjaGVtYXMubWljcm9zb2Z0LmNvbS9vZmZpY2UvZHJhd2luZy8yMDE2LzUvOS9jaGFydGV4IiB4bWxuczpjeDQ9Imh0dHA6Ly9zY2hlbWFzLm1pY3Jvc29mdC5jb20vb2ZmaWNlL2RyYXdpbmcvMjAxNi81LzEwL2NoYXJ0ZXgiIHhtbG5zOmN4NT0iaHR0cDovL3NjaGVtYXMubWljcm9zb2Z0LmNvbS9vZmZpY2UvZHJhd2luZy8yMDE2LzUvMTEvY2hhcnRleCIgeG1sbnM6Y3g2PSJodHRwOi8vc2NoZW1hcy5taWNyb3NvZnQuY29tL29mZmljZS9kcmF3aW5nLzIwMTYvNS8xMi9jaGFydGV4IiB4bWxuczpjeDc9Imh0dHA6Ly9zY2hlbWFzLm1pY3Jvc29mdC5jb20vb2ZmaWNlL2RyYXdpbmcvMjAxNi81LzEzL2NoYXJ0ZXgiIHhtbG5zOmN4OD0iaHR0cDovL3NjaGVtYXMubWljcm9zb2Z0LmNvbS9vZmZpY2UvZHJhd2luZy8yMDE2LzUvMTQvY2hhcnRleCIgeG1sbnM6bWM9Imh0dHA6Ly9zY2hlbWFzLm9wZW54bWxmb3JtYXRzLm9yZy9tYXJrdXAtY29tcGF0aWJpbGl0eS8yMDA2IiB4bWxuczphaW5rPSJodHRwOi8vc2NoZW1hcy5taWNyb3NvZnQuY29tL29mZmljZS9kcmF3aW5nLzIwMTYvaW5rIiB4bWxuczphbTNkPSJodHRwOi8vc2NoZW1hcy5taWNyb3NvZnQuY29tL29mZmljZS9kcmF3aW5nLzIwMTcvbW9kZWwzZCIgeG1sbnM6bz0idXJuOnNjaGVtYXMtbWljcm9zb2Z0LWNvbTpvZmZpY2U6b2ZmaWNlIiB4bWxuczpyPSJodHRwOi8vc2NoZW1hcy5vcGVueG1sZm9ybWF0cy5vcmcvb2ZmaWNlRG9jdW1lbnQvMjAwNi9yZWxhdGlvbnNoaXBzIiB4bWxuczptPSJodHRwOi8vc2NoZW1hcy5vcGVueG1sZm9ybWF0cy5vcmcvb2ZmaWNlRG9jdW1lbnQvMjAwNi9tYXRoIiB4bWxuczp2PSJ1cm46c2NoZW1hcy1taWNyb3NvZnQtY29tOnZtbCIgeG1sbnM6d3AxND0iaHR0cDovL3NjaGVtYXMubWljcm9zb2Z0LmNvbS9vZmZpY2Uvd29yZC8yMDEwL3dvcmRwcm9jZXNzaW5nRHJhd2luZyIgeG1sbnM6d3A9Imh0dHA6Ly9zY2hlbWFzLm9wZW54bWxmb3JtYXRzLm9yZy9kcmF3aW5nbWwvMjAwNi93b3JkcHJvY2Vzc2luZ0RyYXdpbmciIHhtbG5zOncxMD0idXJuOnNjaGVtYXMtbWljcm9zb2Z0LWNvbTpvZmZpY2U6d29yZCIgeG1sbnM6dz0iaHR0cDovL3NjaGVtYXMub3BlbnhtbGZvcm1hdHMub3JnL3dvcmRwcm9jZXNzaW5nbWwvMjAwNi9tYWluIiB4bWxuczp3MTQ9Imh0dHA6Ly9zY2hlbWFzLm1pY3Jvc29mdC5jb20vb2ZmaWNlL3dvcmQvMjAxMC93b3JkbWwiIHhtbG5zOncxNT0iaHR0cDovL3NjaGVtYXMubWljcm9zb2Z0LmNvbS9vZmZpY2Uvd29yZC8yMDEyL3dvcmRtbCIgeG1sbnM6dzE2Y2V4PSJodHRwOi8vc2NoZW1hcy5taWNyb3NvZnQuY29tL29mZmljZS93b3JkLzIwMTgvd29yZG1sL2NleCIgeG1sbnM6dzE2Y2lkPSJodHRwOi8vc2NoZW1hcy5taWNyb3NvZnQuY29tL29mZmljZS93b3JkLzIwMTYvd29yZG1sL2NpZCIgeG1sbnM6dzE2PSJodHRwOi8vc2NoZW1hcy5taWNyb3NvZnQuY29tL29mZmljZS93b3JkLzIwMTgvd29yZG1sIiB4bWxuczp3MTZzZHRkaD0iaHR0cDovL3NjaGVtYXMubWljcm9zb2Z0LmNvbS9vZmZpY2Uvd29yZC8yMDIwL3dvcmRtbC9zZHRkYXRhaGFzaCIgeG1sbnM6dzE2c2U9Imh0dHA6Ly9zY2hlbWFzLm1pY3Jvc29mdC5jb20vb2ZmaWNlL3dvcmQvMjAxNS93b3JkbWwvc3ltZXgiIHhtbG5zOndwZz0iaHR0cDovL3NjaGVtYXMubWljcm9zb2Z0LmNvbS9vZmZpY2Uvd29yZC8yMDEwL3dvcmRwcm9jZXNzaW5nR3JvdXAiIHhtbG5zOndwaT0iaHR0cDovL3NjaGVtYXMubWljcm9zb2Z0LmNvbS9vZmZpY2Uvd29yZC8yMDEwL3dvcmRwcm9jZXNzaW5nSW5rIiB4bWxuczp3bmU9Imh0dHA6Ly9zY2hlbWFzLm1pY3Jvc29mdC5jb20vb2ZmaWNlL3dvcmQvMjAwNi93b3JkbWwiIHhtbG5zOndwcz0iaHR0cDovL3NjaGVtYXMubWljcm9zb2Z0LmNvbS9vZmZpY2Uvd29yZC8yMDEwL3dvcmRwcm9jZXNzaW5nU2hhcGUiLz4=","word/endnotes.xml":"PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz48dzplbmRub3RlcyB4bWxuczp3cGM9Imh0dHA6Ly9zY2hlbWFzLm1pY3Jvc29mdC5jb20vb2ZmaWNlL3dvcmQvMjAxMC93b3JkcHJvY2Vzc2luZ0NhbnZhcyIgeG1sbnM6bWM9Imh0dHA6Ly9zY2hlbWFzLm9wZW54bWxmb3JtYXRzLm9yZy9tYXJrdXAtY29tcGF0aWJpbGl0eS8yMDA2IiB4bWxuczpvPSJ1cm46c2NoZW1hcy1taWNyb3NvZnQtY29tOm9mZmljZTpvZmZpY2UiIHhtbG5zOnI9Imh0dHA6Ly9zY2hlbWFzLm9wZW54bWxmb3JtYXRzLm9yZy9vZmZpY2VEb2N1bWVudC8yMDA2L3JlbGF0aW9uc2hpcHMiIHhtbG5zOm09Imh0dHA6Ly9zY2hlbWFzLm9wZW54bWxmb3JtYXRzLm9yZy9vZmZpY2VEb2N1bWVudC8yMDA2L21hdGgiIHhtbG5zOnY9InVybjpzY2hlbWFzLW1pY3Jvc29mdC1jb206dm1sIiB4bWxuczp3cDE0PSJodHRwOi8vc2NoZW1hcy5taWNyb3NvZnQuY29tL29mZmljZS93b3JkLzIwMTAvd29yZHByb2Nlc3NpbmdEcmF3aW5nIiB4bWxuczp3cD0iaHR0cDovL3NjaGVtYXMub3BlbnhtbGZvcm1hdHMub3JnL2RyYXdpbmdtbC8yMDA2L3dvcmRwcm9jZXNzaW5nRHJhd2luZyIgeG1sbnM6dzEwPSJ1cm46c2NoZW1hcy1taWNyb3NvZnQtY29tOm9mZmljZTp3b3JkIiB4bWxuczp3PSJodHRwOi8vc2NoZW1hcy5vcGVueG1sZm9ybWF0cy5vcmcvd29yZHByb2Nlc3NpbmdtbC8yMDA2L21haW4iIHhtbG5zOncxND0iaHR0cDovL3NjaGVtYXMubWljcm9zb2Z0LmNvbS9vZmZpY2Uvd29yZC8yMDEwL3dvcmRtbCIgeG1sbnM6dzE1PSJodHRwOi8vc2NoZW1hcy5taWNyb3NvZnQuY29tL29mZmljZS93b3JkLzIwMTIvd29yZG1sIiB4bWxuczp3cGc9Imh0dHA6Ly9zY2hlbWFzLm1pY3Jvc29mdC5jb20vb2ZmaWNlL3dvcmQvMjAxMC93b3JkcHJvY2Vzc2luZ0dyb3VwIiB4bWxuczp3cGk9Imh0dHA6Ly9zY2hlbWFzLm1pY3Jvc29mdC5jb20vb2ZmaWNlL3dvcmQvMjAxMC93b3JkcHJvY2Vzc2luZ0luayIgeG1sbnM6d25lPSJodHRwOi8vc2NoZW1hcy5taWNyb3NvZnQuY29tL29mZmljZS93b3JkLzIwMDYvd29yZG1sIiB4bWxuczp3cHM9Imh0dHA6Ly9zY2hlbWFzLm1pY3Jvc29mdC5jb20vb2ZmaWNlL3dvcmQvMjAxMC93b3JkcHJvY2Vzc2luZ1NoYXBlIiBtYzpJZ25vcmFibGU9IncxNCB3MTUgd3AxNCI+PHc6ZW5kbm90ZSB3OnR5cGU9InNlcGFyYXRvciIgdzppZD0iLTEiPjx3OnA+PHc6cFByPjx3OnNwYWNpbmcgdzphZnRlcj0iMCIgdzpsaW5lPSIyNDAiIHc6bGluZVJ1bGU9ImF1dG8iLz48L3c6cFByPjx3OnI+PHc6clByPjx3OnJTdHlsZSB3OnZhbD0iRW5kbm90ZVJlZmVyZW5jZSIvPjwvdzpyUHI+PHc6ZW5kbm90ZVJlZi8+PC93OnI+PHc6cj48dzpzZXBhcmF0b3IvPjwvdzpyPjwvdzpwPjwvdzplbmRub3RlPjx3OmVuZG5vdGUgdzp0eXBlPSJjb250aW51YXRpb25TZXBhcmF0b3IiIHc6aWQ9IjAiPjx3OnA+PHc6cFByPjx3OnNwYWNpbmcgdzphZnRlcj0iMCIgdzpsaW5lPSIyNDAiIHc6bGluZVJ1bGU9ImF1dG8iLz48L3c6cFByPjx3OnI+PHc6clByPjx3OnJTdHlsZSB3OnZhbD0iRW5kbm90ZVJlZmVyZW5jZSIvPjwvdzpyUHI+PHc6ZW5kbm90ZVJlZi8+PC93OnI+PHc6cj48dzpjb250aW51YXRpb25TZXBhcmF0b3IvPjwvdzpyPjwvdzpwPjwvdzplbmRub3RlPjwvdzplbmRub3Rlcz4=","word/fontTable.xml":"PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiIHN0YW5kYWxvbmU9InllcyI/Pjx3OmZvbnRzIHhtbG5zOm1jPSJodHRwOi8vc2NoZW1hcy5vcGVueG1sZm9ybWF0cy5vcmcvbWFya3VwLWNvbXBhdGliaWxpdHkvMjAwNiIgeG1sbnM6cj0iaHR0cDovL3NjaGVtYXMub3BlbnhtbGZvcm1hdHMub3JnL29mZmljZURvY3VtZW50LzIwMDYvcmVsYXRpb25zaGlwcyIgeG1sbnM6dz0iaHR0cDovL3NjaGVtYXMub3BlbnhtbGZvcm1hdHMub3JnL3dvcmRwcm9jZXNzaW5nbWwvMjAwNi9tYWluIiB4bWxuczp3MTQ9Imh0dHA6Ly9zY2hlbWFzLm1pY3Jvc29mdC5jb20vb2ZmaWNlL3dvcmQvMjAxMC93b3JkbWwiIHhtbG5zOncxNT0iaHR0cDovL3NjaGVtYXMubWljcm9zb2Z0LmNvbS9vZmZpY2Uvd29yZC8yMDEyL3dvcmRtbCIgeG1sbnM6dzE2Y2V4PSJodHRwOi8vc2NoZW1hcy5taWNyb3NvZnQuY29tL29mZmljZS93b3JkLzIwMTgvd29yZG1sL2NleCIgeG1sbnM6dzE2Y2lkPSJodHRwOi8vc2NoZW1hcy5taWNyb3NvZnQuY29tL29mZmljZS93b3JkLzIwMTYvd29yZG1sL2NpZCIgeG1sbnM6dzE2PSJodHRwOi8vc2NoZW1hcy5taWNyb3NvZnQuY29tL29mZmljZS93b3JkLzIwMTgvd29yZG1sIiB4bWxuczp3MTZzZHRkaD0iaHR0cDovL3NjaGVtYXMubWljcm9zb2Z0LmNvbS9vZmZpY2Uvd29yZC8yMDIwL3dvcmRtbC9zZHRkYXRhaGFzaCIgeG1sbnM6dzE2c2U9Imh0dHA6Ly9zY2hlbWFzLm1pY3Jvc29mdC5jb20vb2ZmaWNlL3dvcmQvMjAxNS93b3JkbWwvc3ltZXgiIG1jOklnbm9yYWJsZT0idzE0IHcxNSB3MTZzZSB3MTZjaWQgdzE2IHcxNmNleCB3MTZzZHRkaCIvPg==","word/footnotes.xml":"PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiIHN0YW5kYWxvbmU9InllcyI/Pjx3OmZvb3Rub3RlcyB4bWxuczp3cGM9Imh0dHA6Ly9zY2hlbWFzLm1pY3Jvc29mdC5jb20vb2ZmaWNlL3dvcmQvMjAxMC93b3JkcHJvY2Vzc2luZ0NhbnZhcyIgeG1sbnM6bWM9Imh0dHA6Ly9zY2hlbWFzLm9wZW54bWxmb3JtYXRzLm9yZy9tYXJrdXAtY29tcGF0aWJpbGl0eS8yMDA2IiB4bWxuczpvPSJ1cm46c2NoZW1hcy1taWNyb3NvZnQtY29tOm9mZmljZTpvZmZpY2UiIHhtbG5zOnI9Imh0dHA6Ly9zY2hlbWFzLm9wZW54bWxmb3JtYXRzLm9yZy9vZmZpY2VEb2N1bWVudC8yMDA2L3JlbGF0aW9uc2hpcHMiIHhtbG5zOm09Imh0dHA6Ly9zY2hlbWFzLm9wZW54bWxmb3JtYXRzLm9yZy9vZmZpY2VEb2N1bWVudC8yMDA2L21hdGgiIHhtbG5zOnY9InVybjpzY2hlbWFzLW1pY3Jvc29mdC1jb206dm1sIiB4bWxuczp3cDE0PSJodHRwOi8vc2NoZW1hcy5taWNyb3NvZnQuY29tL29mZmljZS93b3JkLzIwMTAvd29yZHByb2Nlc3NpbmdEcmF3aW5nIiB4bWxuczp3cD0iaHR0cDovL3NjaGVtYXMub3BlbnhtbGZvcm1hdHMub3JnL2RyYXdpbmdtbC8yMDA2L3dvcmRwcm9jZXNzaW5nRHJhd2luZyIgeG1sbnM6dzEwPSJ1cm46c2NoZW1hcy1taWNyb3NvZnQtY29tOm9mZmljZTp3b3JkIiB4bWxuczp3PSJodHRwOi8vc2NoZW1hcy5vcGVueG1sZm9ybWF0cy5vcmcvd29yZHByb2Nlc3NpbmdtbC8yMDA2L21haW4iIHhtbG5zOncxND0iaHR0cDovL3NjaGVtYXMubWljcm9zb2Z0LmNvbS9vZmZpY2Uvd29yZC8yMDEwL3dvcmRtbCIgeG1sbnM6dzE1PSJodHRwOi8vc2NoZW1hcy5taWNyb3NvZnQuY29tL29mZmljZS93b3JkLzIwMTIvd29yZG1sIiB4bWxuczp3cGc9Imh0dHA6Ly9zY2hlbWFzLm1pY3Jvc29mdC5jb20vb2ZmaWNlL3dvcmQvMjAxMC93b3JkcHJvY2Vzc2luZ0dyb3VwIiB4bWxuczp3cGk9Imh0dHA6Ly9zY2hlbWFzLm1pY3Jvc29mdC5jb20vb2ZmaWNlL3dvcmQvMjAxMC93b3JkcHJvY2Vzc2luZ0luayIgeG1sbnM6d25lPSJodHRwOi8vc2NoZW1hcy5taWNyb3NvZnQuY29tL29mZmljZS93b3JkLzIwMDYvd29yZG1sIiB4bWxuczp3cHM9Imh0dHA6Ly9zY2hlbWFzLm1pY3Jvc29mdC5jb20vb2ZmaWNlL3dvcmQvMjAxMC93b3JkcHJvY2Vzc2luZ1NoYXBlIiBtYzpJZ25vcmFibGU9IncxNCB3MTUgd3AxNCI+PHc6Zm9vdG5vdGUgdzp0eXBlPSJzZXBhcmF0b3IiIHc6aWQ9Ii0xIj48dzpwPjx3OnBQcj48dzpzcGFjaW5nIHc6YWZ0ZXI9IjAiIHc6bGluZT0iMjQwIiB3OmxpbmVSdWxlPSJhdXRvIi8+PC93OnBQcj48dzpyPjx3OnJQcj48dzpyU3R5bGUgdzp2YWw9IkZvb3Rub3RlUmVmZXJlbmNlIi8+PC93OnJQcj48dzpmb290bm90ZVJlZi8+PC93OnI+PHc6cj48dzpzZXBhcmF0b3IvPjwvdzpyPjwvdzpwPjwvdzpmb290bm90ZT48dzpmb290bm90ZSB3OnR5cGU9ImNvbnRpbnVhdGlvblNlcGFyYXRvciIgdzppZD0iMCI+PHc6cD48dzpwUHI+PHc6c3BhY2luZyB3OmFmdGVyPSIwIiB3OmxpbmU9IjI0MCIgdzpsaW5lUnVsZT0iYXV0byIvPjwvdzpwUHI+PHc6cj48dzpyUHI+PHc6clN0eWxlIHc6dmFsPSJGb290bm90ZVJlZmVyZW5jZSIvPjwvdzpyUHI+PHc6Zm9vdG5vdGVSZWYvPjwvdzpyPjx3OnI+PHc6Y29udGludWF0aW9uU2VwYXJhdG9yLz48L3c6cj48L3c6cD48L3c6Zm9vdG5vdGU+PC93OmZvb3Rub3Rlcz4=","word/numbering.xml":"PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiIHN0YW5kYWxvbmU9InllcyI/Pjx3Om51bWJlcmluZyBtYzpJZ25vcmFibGU9IncxNCB3MTUgd3AxNCIgeG1sbnM6d3BjPSJodHRwOi8vc2NoZW1hcy5taWNyb3NvZnQuY29tL29mZmljZS93b3JkLzIwMTAvd29yZHByb2Nlc3NpbmdDYW52YXMiIHhtbG5zOm1jPSJodHRwOi8vc2NoZW1hcy5vcGVueG1sZm9ybWF0cy5vcmcvbWFya3VwLWNvbXBhdGliaWxpdHkvMjAwNiIgeG1sbnM6bz0idXJuOnNjaGVtYXMtbWljcm9zb2Z0LWNvbTpvZmZpY2U6b2ZmaWNlIiB4bWxuczpyPSJodHRwOi8vc2NoZW1hcy5vcGVueG1sZm9ybWF0cy5vcmcvb2ZmaWNlRG9jdW1lbnQvMjAwNi9yZWxhdGlvbnNoaXBzIiB4bWxuczptPSJodHRwOi8vc2NoZW1hcy5vcGVueG1sZm9ybWF0cy5vcmcvb2ZmaWNlRG9jdW1lbnQvMjAwNi9tYXRoIiB4bWxuczp2PSJ1cm46c2NoZW1hcy1taWNyb3NvZnQtY29tOnZtbCIgeG1sbnM6d3AxND0iaHR0cDovL3NjaGVtYXMubWljcm9zb2Z0LmNvbS9vZmZpY2Uvd29yZC8yMDEwL3dvcmRwcm9jZXNzaW5nRHJhd2luZyIgeG1sbnM6d3A9Imh0dHA6Ly9zY2hlbWFzLm9wZW54bWxmb3JtYXRzLm9yZy9kcmF3aW5nbWwvMjAwNi93b3JkcHJvY2Vzc2luZ0RyYXdpbmciIHhtbG5zOncxMD0idXJuOnNjaGVtYXMtbWljcm9zb2Z0LWNvbTpvZmZpY2U6d29yZCIgeG1sbnM6dz0iaHR0cDovL3NjaGVtYXMub3BlbnhtbGZvcm1hdHMub3JnL3dvcmRwcm9jZXNzaW5nbWwvMjAwNi9tYWluIiB4bWxuczp3MTQ9Imh0dHA6Ly9zY2hlbWFzLm1pY3Jvc29mdC5jb20vb2ZmaWNlL3dvcmQvMjAxMC93b3JkbWwiIHhtbG5zOncxNT0iaHR0cDovL3NjaGVtYXMubWljcm9zb2Z0LmNvbS9vZmZpY2Uvd29yZC8yMDEyL3dvcmRtbCIgeG1sbnM6d3BnPSJodHRwOi8vc2NoZW1hcy5taWNyb3NvZnQuY29tL29mZmljZS93b3JkLzIwMTAvd29yZHByb2Nlc3NpbmdHcm91cCIgeG1sbnM6d3BpPSJodHRwOi8vc2NoZW1hcy5taWNyb3NvZnQuY29tL29mZmljZS93b3JkLzIwMTAvd29yZHByb2Nlc3NpbmdJbmsiIHhtbG5zOnduZT0iaHR0cDovL3NjaGVtYXMubWljcm9zb2Z0LmNvbS9vZmZpY2Uvd29yZC8yMDA2L3dvcmRtbCIgeG1sbnM6d3BzPSJodHRwOi8vc2NoZW1hcy5taWNyb3NvZnQuY29tL29mZmljZS93b3JkLzIwMTAvd29yZHByb2Nlc3NpbmdTaGFwZSI+PHc6YWJzdHJhY3ROdW0gdzphYnN0cmFjdE51bUlkPSIxIiB3MTU6cmVzdGFydE51bWJlcmluZ0FmdGVyQnJlYWs9IjAiPjx3Om11bHRpTGV2ZWxUeXBlIHc6dmFsPSJoeWJyaWRNdWx0aWxldmVsIi8+PHc6bHZsIHc6aWx2bD0iMCIgdzE1OnRlbnRhdGl2ZT0iMSI+PHc6c3RhcnQgdzp2YWw9IjEiLz48dzpudW1GbXQgdzp2YWw9ImJ1bGxldCIvPjx3Omx2bFRleHQgdzp2YWw9IuKXjyIvPjx3Omx2bEpjIHc6dmFsPSJsZWZ0Ii8+PHc6cFByPjx3OmluZCB3OmxlZnQ9IjcyMCIgdzpoYW5naW5nPSIzNjAiLz48L3c6cFByPjwvdzpsdmw+PHc6bHZsIHc6aWx2bD0iMSIgdzE1OnRlbnRhdGl2ZT0iMSI+PHc6c3RhcnQgdzp2YWw9IjEiLz48dzpudW1GbXQgdzp2YWw9ImJ1bGxldCIvPjx3Omx2bFRleHQgdzp2YWw9IuKXiyIvPjx3Omx2bEpjIHc6dmFsPSJsZWZ0Ii8+PHc6cFByPjx3OmluZCB3OmxlZnQ9IjE0NDAiIHc6aGFuZ2luZz0iMzYwIi8+PC93OnBQcj48L3c6bHZsPjx3Omx2bCB3Omlsdmw9IjIiIHcxNTp0ZW50YXRpdmU9IjEiPjx3OnN0YXJ0IHc6dmFsPSIxIi8+PHc6bnVtRm10IHc6dmFsPSJidWxsZXQiLz48dzpsdmxUZXh0IHc6dmFsPSLilqAiLz48dzpsdmxKYyB3OnZhbD0ibGVmdCIvPjx3OnBQcj48dzppbmQgdzpsZWZ0PSIyMTYwIiB3Omhhbmdpbmc9IjM2MCIvPjwvdzpwUHI+PC93Omx2bD48dzpsdmwgdzppbHZsPSIzIiB3MTU6dGVudGF0aXZlPSIxIj48dzpzdGFydCB3OnZhbD0iMSIvPjx3Om51bUZtdCB3OnZhbD0iYnVsbGV0Ii8+PHc6bHZsVGV4dCB3OnZhbD0i4pePIi8+PHc6bHZsSmMgdzp2YWw9ImxlZnQiLz48dzpwUHI+PHc6aW5kIHc6bGVmdD0iMjg4MCIgdzpoYW5naW5nPSIzNjAiLz48L3c6cFByPjwvdzpsdmw+PHc6bHZsIHc6aWx2bD0iNCIgdzE1OnRlbnRhdGl2ZT0iMSI+PHc6c3RhcnQgdzp2YWw9IjEiLz48dzpudW1GbXQgdzp2YWw9ImJ1bGxldCIvPjx3Omx2bFRleHQgdzp2YWw9IuKXiyIvPjx3Omx2bEpjIHc6dmFsPSJsZWZ0Ii8+PHc6cFByPjx3OmluZCB3OmxlZnQ9IjM2MDAiIHc6aGFuZ2luZz0iMzYwIi8+PC93OnBQcj48L3c6bHZsPjx3Omx2bCB3Omlsdmw9IjUiIHcxNTp0ZW50YXRpdmU9IjEiPjx3OnN0YXJ0IHc6dmFsPSIxIi8+PHc6bnVtRm10IHc6dmFsPSJidWxsZXQiLz48dzpsdmxUZXh0IHc6dmFsPSLilqAiLz48dzpsdmxKYyB3OnZhbD0ibGVmdCIvPjx3OnBQcj48dzppbmQgdzpsZWZ0PSI0MzIwIiB3Omhhbmdpbmc9IjM2MCIvPjwvdzpwUHI+PC93Omx2bD48dzpsdmwgdzppbHZsPSI2IiB3MTU6dGVudGF0aXZlPSIxIj48dzpzdGFydCB3OnZhbD0iMSIvPjx3Om51bUZtdCB3OnZhbD0iYnVsbGV0Ii8+PHc6bHZsVGV4dCB3OnZhbD0i4pePIi8+PHc6bHZsSmMgdzp2YWw9ImxlZnQiLz48dzpwUHI+PHc6aW5kIHc6bGVmdD0iNTA0MCIgdzpoYW5naW5nPSIzNjAiLz48L3c6cFByPjwvdzpsdmw+PHc6bHZsIHc6aWx2bD0iNyIgdzE1OnRlbnRhdGl2ZT0iMSI+PHc6c3RhcnQgdzp2YWw9IjEiLz48dzpudW1GbXQgdzp2YWw9ImJ1bGxldCIvPjx3Omx2bFRleHQgdzp2YWw9IuKXjyIvPjx3Omx2bEpjIHc6dmFsPSJsZWZ0Ii8+PHc6cFByPjx3OmluZCB3OmxlZnQ9IjU3NjAiIHc6aGFuZ2luZz0iMzYwIi8+PC93OnBQcj48L3c6bHZsPjx3Omx2bCB3Omlsdmw9IjgiIHcxNTp0ZW50YXRpdmU9IjEiPjx3OnN0YXJ0IHc6dmFsPSIxIi8+PHc6bnVtRm10IHc6dmFsPSJidWxsZXQiLz48dzpsdmxUZXh0IHc6dmFsPSLil48iLz48dzpsdmxKYyB3OnZhbD0ibGVmdCIvPjx3OnBQcj48dzppbmQgdzpsZWZ0PSI2NDgwIiB3Omhhbmdpbmc9IjM2MCIvPjwvdzpwUHI+PC93Omx2bD48L3c6YWJzdHJhY3ROdW0+PHc6bnVtIHc6bnVtSWQ9IjEiPjx3OmFic3RyYWN0TnVtSWQgdzp2YWw9IjEiLz48dzpsdmxPdmVycmlkZSB3Omlsdmw9IjAiPjx3OnN0YXJ0T3ZlcnJpZGUgdzp2YWw9IjEiLz48L3c6bHZsT3ZlcnJpZGU+PC93Om51bT48L3c6bnVtYmVyaW5nPg==","word/settings.xml":"PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiIHN0YW5kYWxvbmU9InllcyI/Pjx3OnNldHRpbmdzIHhtbG5zOndwYz0iaHR0cDovL3NjaGVtYXMubWljcm9zb2Z0LmNvbS9vZmZpY2Uvd29yZC8yMDEwL3dvcmRwcm9jZXNzaW5nQ2FudmFzIiB4bWxuczptYz0iaHR0cDovL3NjaGVtYXMub3BlbnhtbGZvcm1hdHMub3JnL21hcmt1cC1jb21wYXRpYmlsaXR5LzIwMDYiIHhtbG5zOm89InVybjpzY2hlbWFzLW1pY3Jvc29mdC1jb206b2ZmaWNlOm9mZmljZSIgeG1sbnM6cj0iaHR0cDovL3NjaGVtYXMub3BlbnhtbGZvcm1hdHMub3JnL29mZmljZURvY3VtZW50LzIwMDYvcmVsYXRpb25zaGlwcyIgeG1sbnM6bT0iaHR0cDovL3NjaGVtYXMub3BlbnhtbGZvcm1hdHMub3JnL29mZmljZURvY3VtZW50LzIwMDYvbWF0aCIgeG1sbnM6dj0idXJuOnNjaGVtYXMtbWljcm9zb2Z0LWNvbTp2bWwiIHhtbG5zOndwMTQ9Imh0dHA6Ly9zY2hlbWFzLm1pY3Jvc29mdC5jb20vb2ZmaWNlL3dvcmQvMjAxMC93b3JkcHJvY2Vzc2luZ0RyYXdpbmciIHhtbG5zOndwPSJodHRwOi8vc2NoZW1hcy5vcGVueG1sZm9ybWF0cy5vcmcvZHJhd2luZ21sLzIwMDYvd29yZHByb2Nlc3NpbmdEcmF3aW5nIiB4bWxuczp3MTA9InVybjpzY2hlbWFzLW1pY3Jvc29mdC1jb206b2ZmaWNlOndvcmQiIHhtbG5zOnc9Imh0dHA6Ly9zY2hlbWFzLm9wZW54bWxmb3JtYXRzLm9yZy93b3JkcHJvY2Vzc2luZ21sLzIwMDYvbWFpbiIgeG1sbnM6dzE0PSJodHRwOi8vc2NoZW1hcy5taWNyb3NvZnQuY29tL29mZmljZS93b3JkLzIwMTAvd29yZG1sIiB4bWxuczp3MTU9Imh0dHA6Ly9zY2hlbWFzLm1pY3Jvc29mdC5jb20vb2ZmaWNlL3dvcmQvMjAxMi93b3JkbWwiIHhtbG5zOndwZz0iaHR0cDovL3NjaGVtYXMubWljcm9zb2Z0LmNvbS9vZmZpY2Uvd29yZC8yMDEwL3dvcmRwcm9jZXNzaW5nR3JvdXAiIHhtbG5zOndwaT0iaHR0cDovL3NjaGVtYXMubWljcm9zb2Z0LmNvbS9vZmZpY2Uvd29yZC8yMDEwL3dvcmRwcm9jZXNzaW5nSW5rIiB4bWxuczp3bmU9Imh0dHA6Ly9zY2hlbWFzLm1pY3Jvc29mdC5jb20vb2ZmaWNlL3dvcmQvMjAwNi93b3JkbWwiIHhtbG5zOndwcz0iaHR0cDovL3NjaGVtYXMubWljcm9zb2Z0LmNvbS9vZmZpY2Uvd29yZC8yMDEwL3dvcmRwcm9jZXNzaW5nU2hhcGUiIG1jOklnbm9yYWJsZT0idzE0IHcxNSB3cDE0Ij48dzpkaXNwbGF5QmFja2dyb3VuZFNoYXBlLz48dzpldmVuQW5kT2RkSGVhZGVycyB3OnZhbD0iZmFsc2UiLz48dzpjb21wYXQ+PHc6Y29tcGF0U2V0dGluZyB3OnZhbD0iMTUiIHc6bmFtZT0iY29tcGF0aWJpbGl0eU1vZGUiIHc6dXJpPSJodHRwOi8vc2NoZW1hcy5taWNyb3NvZnQuY29tL29mZmljZS93b3JkIi8+PC93OmNvbXBhdD48L3c6c2V0dGluZ3M+","word/styles.xml":"PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiIHN0YW5kYWxvbmU9InllcyI/Pjx3OnN0eWxlcyBtYzpJZ25vcmFibGU9IncxNCB3MTUiIHhtbG5zOm1jPSJodHRwOi8vc2NoZW1hcy5vcGVueG1sZm9ybWF0cy5vcmcvbWFya3VwLWNvbXBhdGliaWxpdHkvMjAwNiIgeG1sbnM6cj0iaHR0cDovL3NjaGVtYXMub3BlbnhtbGZvcm1hdHMub3JnL29mZmljZURvY3VtZW50LzIwMDYvcmVsYXRpb25zaGlwcyIgeG1sbnM6dz0iaHR0cDovL3NjaGVtYXMub3BlbnhtbGZvcm1hdHMub3JnL3dvcmRwcm9jZXNzaW5nbWwvMjAwNi9tYWluIiB4bWxuczp3MTQ9Imh0dHA6Ly9zY2hlbWFzLm1pY3Jvc29mdC5jb20vb2ZmaWNlL3dvcmQvMjAxMC93b3JkbWwiIHhtbG5zOncxNT0iaHR0cDovL3NjaGVtYXMubWljcm9zb2Z0LmNvbS9vZmZpY2Uvd29yZC8yMDEyL3dvcmRtbCI+PHc6ZG9jRGVmYXVsdHM+PHc6clByRGVmYXVsdD48dzpyUHI+PHc6ckZvbnRzIHc6YXNjaWk9IlRpbWVzIE5ldyBSb21hbiIgdzpjcz0iVGltZXMgTmV3IFJvbWFuIiB3OmVhc3RBc2lhPSJUaW1lcyBOZXcgUm9tYW4iIHc6aEFuc2k9IlRpbWVzIE5ldyBSb21hbiIvPjx3OnN6IHc6dmFsPSIyMCIvPjx3OnN6Q3Mgdzp2YWw9IjIwIi8+PC93OnJQcj48L3c6clByRGVmYXVsdD48dzpwUHJEZWZhdWx0Pjx3OnBQcj48dzpzcGFjaW5nIHc6YWZ0ZXI9IjAiIHc6YmVmb3JlPSIwIiB3OmxpbmU9IjI0MCIgdzpsaW5lUnVsZT0iYXV0byIvPjwvdzpwUHI+PC93OnBQckRlZmF1bHQ+PC93OmRvY0RlZmF1bHRzPjx3OnN0eWxlIHc6dHlwZT0icGFyYWdyYXBoIiB3OnN0eWxlSWQ9IlRpdGxlIj48dzpuYW1lIHc6dmFsPSJUaXRsZSIvPjx3OmJhc2VkT24gdzp2YWw9Ik5vcm1hbCIvPjx3Om5leHQgdzp2YWw9Ik5vcm1hbCIvPjx3OnFGb3JtYXQvPjx3OnJQcj48dzpzeiB3OnZhbD0iNTYiLz48dzpzekNzIHc6dmFsPSI1NiIvPjwvdzpyUHI+PC93OnN0eWxlPjx3OnN0eWxlIHc6dHlwZT0icGFyYWdyYXBoIiB3OnN0eWxlSWQ9IkhlYWRpbmcxIj48dzpuYW1lIHc6dmFsPSJIZWFkaW5nIDEiLz48dzpiYXNlZE9uIHc6dmFsPSJOb3JtYWwiLz48dzpuZXh0IHc6dmFsPSJOb3JtYWwiLz48dzpxRm9ybWF0Lz48dzpyUHI+PHc6Y29sb3Igdzp2YWw9IjJFNzRCNSIvPjx3OnN6IHc6dmFsPSIzMiIvPjx3OnN6Q3Mgdzp2YWw9IjMyIi8+PC93OnJQcj48L3c6c3R5bGU+PHc6c3R5bGUgdzp0eXBlPSJwYXJhZ3JhcGgiIHc6c3R5bGVJZD0iSGVhZGluZzIiPjx3Om5hbWUgdzp2YWw9IkhlYWRpbmcgMiIvPjx3OmJhc2VkT24gdzp2YWw9Ik5vcm1hbCIvPjx3Om5leHQgdzp2YWw9Ik5vcm1hbCIvPjx3OnFGb3JtYXQvPjx3OnJQcj48dzpjb2xvciB3OnZhbD0iMkU3NEI1Ii8+PHc6c3ogdzp2YWw9IjI2Ii8+PHc6c3pDcyB3OnZhbD0iMjYiLz48L3c6clByPjwvdzpzdHlsZT48dzpzdHlsZSB3OnR5cGU9InBhcmFncmFwaCIgdzpzdHlsZUlkPSJIZWFkaW5nMyI+PHc6bmFtZSB3OnZhbD0iSGVhZGluZyAzIi8+PHc6YmFzZWRPbiB3OnZhbD0iTm9ybWFsIi8+PHc6bmV4dCB3OnZhbD0iTm9ybWFsIi8+PHc6cUZvcm1hdC8+PHc6clByPjx3OmNvbG9yIHc6dmFsPSIxRjRENzgiLz48dzpzeiB3OnZhbD0iMjQiLz48dzpzekNzIHc6dmFsPSIyNCIvPjwvdzpyUHI+PC93OnN0eWxlPjx3OnN0eWxlIHc6dHlwZT0icGFyYWdyYXBoIiB3OnN0eWxlSWQ9IkhlYWRpbmc0Ij48dzpuYW1lIHc6dmFsPSJIZWFkaW5nIDQiLz48dzpiYXNlZE9uIHc6dmFsPSJOb3JtYWwiLz48dzpuZXh0IHc6dmFsPSJOb3JtYWwiLz48dzpxRm9ybWF0Lz48dzpyUHI+PHc6aS8+PHc6aUNzLz48dzpjb2xvciB3OnZhbD0iMkU3NEI1Ii8+PC93OnJQcj48L3c6c3R5bGU+PHc6c3R5bGUgdzp0eXBlPSJwYXJhZ3JhcGgiIHc6c3R5bGVJZD0iSGVhZGluZzUiPjx3Om5hbWUgdzp2YWw9IkhlYWRpbmcgNSIvPjx3OmJhc2VkT24gdzp2YWw9Ik5vcm1hbCIvPjx3Om5leHQgdzp2YWw9Ik5vcm1hbCIvPjx3OnFGb3JtYXQvPjx3OnJQcj48dzpjb2xvciB3OnZhbD0iMkU3NEI1Ii8+PC93OnJQcj48L3c6c3R5bGU+PHc6c3R5bGUgdzp0eXBlPSJwYXJhZ3JhcGgiIHc6c3R5bGVJZD0iSGVhZGluZzYiPjx3Om5hbWUgdzp2YWw9IkhlYWRpbmcgNiIvPjx3OmJhc2VkT24gdzp2YWw9Ik5vcm1hbCIvPjx3Om5leHQgdzp2YWw9Ik5vcm1hbCIvPjx3OnFGb3JtYXQvPjx3OnJQcj48dzpjb2xvciB3OnZhbD0iMUY0RDc4Ii8+PC93OnJQcj48L3c6c3R5bGU+PHc6c3R5bGUgdzp0eXBlPSJwYXJhZ3JhcGgiIHc6c3R5bGVJZD0iU3Ryb25nIj48dzpuYW1lIHc6dmFsPSJTdHJvbmciLz48dzpiYXNlZE9uIHc6dmFsPSJOb3JtYWwiLz48dzpuZXh0IHc6dmFsPSJOb3JtYWwiLz48dzpxRm9ybWF0Lz48dzpyUHI+PHc6Yi8+PHc6YkNzLz48L3c6clByPjwvdzpzdHlsZT48dzpzdHlsZSB3OnR5cGU9InBhcmFncmFwaCIgdzpzdHlsZUlkPSJMaXN0UGFyYWdyYXBoIj48dzpuYW1lIHc6dmFsPSJMaXN0IFBhcmFncmFwaCIvPjx3OmJhc2VkT24gdzp2YWw9Ik5vcm1hbCIvPjx3OnFGb3JtYXQvPjwvdzpzdHlsZT48dzpzdHlsZSB3OnR5cGU9ImNoYXJhY3RlciIgdzpzdHlsZUlkPSJIeXBlcmxpbmsiPjx3Om5hbWUgdzp2YWw9Ikh5cGVybGluayIvPjx3OmJhc2VkT24gdzp2YWw9IkRlZmF1bHRQYXJhZ3JhcGhGb250Ii8+PHc6dWlQcmlvcml0eSB3OnZhbD0iOTkiLz48dzp1bmhpZGVXaGVuVXNlZC8+PHc6clByPjx3OmNvbG9yIHc6dmFsPSIwNTYzQzEiLz48dzp1IHc6dmFsPSJzaW5nbGUiLz48L3c6clByPjwvdzpzdHlsZT48dzpzdHlsZSB3OnR5cGU9ImNoYXJhY3RlciIgdzpzdHlsZUlkPSJGb290bm90ZVJlZmVyZW5jZSI+PHc6bmFtZSB3OnZhbD0iZm9vdG5vdGUgcmVmZXJlbmNlIi8+PHc6YmFzZWRPbiB3OnZhbD0iRGVmYXVsdFBhcmFncmFwaEZvbnQiLz48dzp1aVByaW9yaXR5IHc6dmFsPSI5OSIvPjx3OnNlbWlIaWRkZW4vPjx3OnVuaGlkZVdoZW5Vc2VkLz48dzpyUHI+PHc6dmVydEFsaWduIHc6dmFsPSJzdXBlcnNjcmlwdCIvPjwvdzpyUHI+PC93OnN0eWxlPjx3OnN0eWxlIHc6dHlwZT0icGFyYWdyYXBoIiB3OnN0eWxlSWQ9IkZvb3Rub3RlVGV4dCI+PHc6bmFtZSB3OnZhbD0iZm9vdG5vdGUgdGV4dCIvPjx3OmJhc2VkT24gdzp2YWw9Ik5vcm1hbCIvPjx3Omxpbmsgdzp2YWw9IkZvb3Rub3RlVGV4dENoYXIiLz48dzp1aVByaW9yaXR5IHc6dmFsPSI5OSIvPjx3OnNlbWlIaWRkZW4vPjx3OnVuaGlkZVdoZW5Vc2VkLz48dzpwUHI+PHc6c3BhY2luZyB3OmFmdGVyPSIwIiB3OmxpbmU9IjI0MCIgdzpsaW5lUnVsZT0iYXV0byIvPjwvdzpwUHI+PHc6clByPjx3OnN6IHc6dmFsPSIyMCIvPjx3OnN6Q3Mgdzp2YWw9IjIwIi8+PC93OnJQcj48L3c6c3R5bGU+PHc6c3R5bGUgdzp0eXBlPSJjaGFyYWN0ZXIiIHc6c3R5bGVJZD0iRm9vdG5vdGVUZXh0Q2hhciI+PHc6bmFtZSB3OnZhbD0iRm9vdG5vdGUgVGV4dCBDaGFyIi8+PHc6YmFzZWRPbiB3OnZhbD0iRGVmYXVsdFBhcmFncmFwaEZvbnQiLz48dzpsaW5rIHc6dmFsPSJGb290bm90ZVRleHQiLz48dzp1aVByaW9yaXR5IHc6dmFsPSI5OSIvPjx3OnNlbWlIaWRkZW4vPjx3OnVuaGlkZVdoZW5Vc2VkLz48dzpyUHI+PHc6c3ogdzp2YWw9IjIwIi8+PHc6c3pDcyB3OnZhbD0iMjAiLz48L3c6clByPjwvdzpzdHlsZT48dzpzdHlsZSB3OnR5cGU9ImNoYXJhY3RlciIgdzpzdHlsZUlkPSJFbmRub3RlUmVmZXJlbmNlIj48dzpuYW1lIHc6dmFsPSJlbmRub3RlIHJlZmVyZW5jZSIvPjx3OmJhc2VkT24gdzp2YWw9IkRlZmF1bHRQYXJhZ3JhcGhGb250Ii8+PHc6dWlQcmlvcml0eSB3OnZhbD0iOTkiLz48dzpzZW1pSGlkZGVuLz48dzp1bmhpZGVXaGVuVXNlZC8+PHc6clByPjx3OnZlcnRBbGlnbiB3OnZhbD0ic3VwZXJzY3JpcHQiLz48L3c6clByPjwvdzpzdHlsZT48dzpzdHlsZSB3OnR5cGU9InBhcmFncmFwaCIgdzpzdHlsZUlkPSJFbmRub3RlVGV4dCI+PHc6bmFtZSB3OnZhbD0iZW5kbm90ZSB0ZXh0Ii8+PHc6YmFzZWRPbiB3OnZhbD0iTm9ybWFsIi8+PHc6bGluayB3OnZhbD0iRW5kbm90ZVRleHRDaGFyIi8+PHc6dWlQcmlvcml0eSB3OnZhbD0iOTkiLz48dzpzZW1pSGlkZGVuLz48dzp1bmhpZGVXaGVuVXNlZC8+PHc6cFByPjx3OnNwYWNpbmcgdzphZnRlcj0iMCIgdzpsaW5lPSIyNDAiIHc6bGluZVJ1bGU9ImF1dG8iLz48L3c6cFByPjx3OnJQcj48dzpzeiB3OnZhbD0iMjAiLz48dzpzekNzIHc6dmFsPSIyMCIvPjwvdzpyUHI+PC93OnN0eWxlPjx3OnN0eWxlIHc6dHlwZT0iY2hhcmFjdGVyIiB3OnN0eWxlSWQ9IkVuZG5vdGVUZXh0Q2hhciI+PHc6bmFtZSB3OnZhbD0iRW5kbm90ZSBUZXh0IENoYXIiLz48dzpiYXNlZE9uIHc6dmFsPSJEZWZhdWx0UGFyYWdyYXBoRm9udCIvPjx3Omxpbmsgdzp2YWw9IkVuZG5vdGVUZXh0Ii8+PHc6dWlQcmlvcml0eSB3OnZhbD0iOTkiLz48dzpzZW1pSGlkZGVuLz48dzp1bmhpZGVXaGVuVXNlZC8+PHc6clByPjx3OnN6IHc6dmFsPSIyMCIvPjx3OnN6Q3Mgdzp2YWw9IjIwIi8+PC93OnJQcj48L3c6c3R5bGU+PHc6c3R5bGUgdzp0eXBlPSJwYXJhZ3JhcGgiIHc6c3R5bGVJZD0idGl0bGUxIj48dzpuYW1lIHc6dmFsPSJ0aXRsZTEiLz48dzpwUHI+PHc6c3BhY2luZyB3OmFmdGVyPSI0MCIvPjx3OmpjIHc6dmFsPSJjZW50ZXIiLz48L3c6cFByPjx3OnJQcj48dzpyRm9udHMgdzphc2NpaT0iVGltZXMgTmV3IFJvbWFuIiB3OmNzPSJUaW1lcyBOZXcgUm9tYW4iIHc6ZWFzdEFzaWE9IlRpbWVzIE5ldyBSb21hbiIgdzpoQW5zaT0iVGltZXMgTmV3IFJvbWFuIi8+PHc6c3ogdzp2YWw9IjIyIi8+PHc6c3pDcyB3OnZhbD0iMjIiLz48L3c6clByPjwvdzpzdHlsZT48dzpzdHlsZSB3OnR5cGU9InBhcmFncmFwaCIgdzpzdHlsZUlkPSJ0aXRsZTIiPjx3Om5hbWUgdzp2YWw9InRpdGxlMiIvPjx3OnBQcj48dzpzcGFjaW5nIHc6YWZ0ZXI9IjY4Ii8+PHc6amMgdzp2YWw9ImNlbnRlciIvPjwvdzpwUHI+PHc6clByPjx3OnJGb250cyB3OmFzY2lpPSJUaW1lcyBOZXcgUm9tYW4iIHc6Y3M9IlRpbWVzIE5ldyBSb21hbiIgdzplYXN0QXNpYT0iVGltZXMgTmV3IFJvbWFuIiB3OmhBbnNpPSJUaW1lcyBOZXcgUm9tYW4iLz48dzpiLz48dzpiQ3MvPjx3OnN6IHc6dmFsPSIyOCIvPjx3OnN6Q3Mgdzp2YWw9IjI4Ii8+PC93OnJQcj48L3c6c3R5bGU+PHc6c3R5bGUgdzp0eXBlPSJwYXJhZ3JhcGgiIHc6c3R5bGVJZD0idGl0bGUzIj48dzpuYW1lIHc6dmFsPSJ0aXRsZTMiLz48dzpwUHI+PHc6c3BhY2luZyB3OmFmdGVyPSI3MCIvPjx3OmpjIHc6dmFsPSJjZW50ZXIiLz48L3c6cFByPjx3OnJQcj48dzpyRm9udHMgdzphc2NpaT0iVGltZXMgTmV3IFJvbWFuIiB3OmNzPSJUaW1lcyBOZXcgUm9tYW4iIHc6ZWFzdEFzaWE9IlRpbWVzIE5ldyBSb21hbiIgdzpoQW5zaT0iVGltZXMgTmV3IFJvbWFuIi8+PHc6c3ogdzp2YWw9IjI4Ii8+PHc6c3pDcyB3OnZhbD0iMjgiLz48L3c6clByPjwvdzpzdHlsZT48dzpzdHlsZSB3OnR5cGU9InBhcmFncmFwaCIgdzpzdHlsZUlkPSJoZHJMZWZ0Ij48dzpuYW1lIHc6dmFsPSJoZHJMZWZ0Ii8+PHc6cFByPjx3OmpjIHc6dmFsPSJsZWZ0Ii8+PC93OnBQcj48dzpyUHI+PHc6ckZvbnRzIHc6YXNjaWk9IkFyaWFsIiB3OmNzPSJBcmlhbCIgdzplYXN0QXNpYT0iQXJpYWwiIHc6aEFuc2k9IkFyaWFsIi8+PHc6Yi8+PHc6YkNzLz48dzppLz48dzppQ3MvPjx3OnN6IHc6dmFsPSIxOSIvPjx3OnN6Q3Mgdzp2YWw9IjE5Ii8+PC93OnJQcj48L3c6c3R5bGU+PHc6c3R5bGUgdzp0eXBlPSJwYXJhZ3JhcGgiIHc6c3R5bGVJZD0iaGRyQ2VudGVyIj48dzpuYW1lIHc6dmFsPSJoZHJDZW50ZXIiLz48dzpwUHI+PHc6amMgdzp2YWw9ImNlbnRlciIvPjwvdzpwUHI+PHc6clByPjx3OnJGb250cyB3OmFzY2lpPSJBcmlhbCIgdzpjcz0iQXJpYWwiIHc6ZWFzdEFzaWE9IkFyaWFsIiB3OmhBbnNpPSJBcmlhbCIvPjx3OmIvPjx3OmJDcy8+PHc6aS8+PHc6aUNzLz48dzpzeiB3OnZhbD0iMTkiLz48dzpzekNzIHc6dmFsPSIxOSIvPjwvdzpyUHI+PC93OnN0eWxlPjx3OnN0eWxlIHc6dHlwZT0icGFyYWdyYXBoIiB3OnN0eWxlSWQ9Imhkck51bSI+PHc6bmFtZSB3OnZhbD0iaGRyTnVtIi8+PHc6cFByPjx3OmpjIHc6dmFsPSJjZW50ZXIiLz48L3c6cFByPjx3OnJQcj48dzpyRm9udHMgdzphc2NpaT0iQXJpYWwiIHc6Y3M9IkFyaWFsIiB3OmVhc3RBc2lhPSJBcmlhbCIgdzpoQW5zaT0iQXJpYWwiLz48dzpiLz48dzpiQ3MvPjx3OnN6IHc6dmFsPSIxNiIvPjx3OnN6Q3Mgdzp2YWw9IjE2Ii8+PC93OnJQcj48L3c6c3R5bGU+PHc6c3R5bGUgdzp0eXBlPSJwYXJhZ3JhcGgiIHc6c3R5bGVJZD0iaGRyVG90YWwiPjx3Om5hbWUgdzp2YWw9ImhkclRvdGFsIi8+PHc6cFByPjx3OmluZCB3OmxlZnQ9IjU3Ii8+PHc6amMgdzp2YWw9ImxlZnQiLz48L3c6cFByPjx3OnJQcj48dzpyRm9udHMgdzphc2NpaT0iQXJpYWwiIHc6Y3M9IkFyaWFsIiB3OmVhc3RBc2lhPSJBcmlhbCIgdzpoQW5zaT0iQXJpYWwiLz48dzpiLz48dzpiQ3MvPjx3OnN6IHc6dmFsPSIyMyIvPjx3OnN6Q3Mgdzp2YWw9IjIzIi8+PC93OnJQcj48L3c6c3R5bGU+PHc6c3R5bGUgdzp0eXBlPSJwYXJhZ3JhcGgiIHc6c3R5bGVJZD0iaGRyUmlnaHQiPjx3Om5hbWUgdzp2YWw9ImhkclJpZ2h0Ii8+PHc6cFByPjx3OmluZCB3OmxlZnQ9IjU3Ii8+PHc6amMgdzp2YWw9ImxlZnQiLz48L3c6cFByPjx3OnJQcj48dzpyRm9udHMgdzphc2NpaT0iQXJpYWwiIHc6Y3M9IkFyaWFsIiB3OmVhc3RBc2lhPSJBcmlhbCIgdzpoQW5zaT0iQXJpYWwiLz48dzpzeiB3OnZhbD0iMTkiLz48dzpzekNzIHc6dmFsPSIxOSIvPjwvdzpyUHI+PC93OnN0eWxlPjx3OnN0eWxlIHc6dHlwZT0icGFyYWdyYXBoIiB3OnN0eWxlSWQ9ImRheU51bSI+PHc6bmFtZSB3OnZhbD0iZGF5TnVtIi8+PHc6cFByPjx3OmpjIHc6dmFsPSJjZW50ZXIiLz48L3c6cFByPjx3OnJQcj48dzpyRm9udHMgdzphc2NpaT0iQXJpYWwiIHc6Y3M9IkFyaWFsIiB3OmVhc3RBc2lhPSJBcmlhbCIgdzpoQW5zaT0iQXJpYWwiLz48dzpzeiB3OnZhbD0iMjAiLz48dzpzekNzIHc6dmFsPSIyMCIvPjwvdzpyUHI+PC93OnN0eWxlPjx3OnN0eWxlIHc6dHlwZT0icGFyYWdyYXBoIiB3OnN0eWxlSWQ9ImRheVdrIj48dzpuYW1lIHc6dmFsPSJkYXlXayIvPjx3OnBQcj48dzpqYyB3OnZhbD0iY2VudGVyIi8+PC93OnBQcj48dzpyUHI+PHc6ckZvbnRzIHc6YXNjaWk9IkFyaWFsIiB3OmNzPSJBcmlhbCIgdzplYXN0QXNpYT0iQXJpYWwiIHc6aEFuc2k9IkFyaWFsIi8+PHc6c3ogdzp2YWw9IjIwIi8+PHc6c3pDcyB3OnZhbD0iMjAiLz48L3c6clByPjwvdzpzdHlsZT48dzpzdHlsZSB3OnR5cGU9InBhcmFncmFwaCIgdzpzdHlsZUlkPSJyb3dObyI+PHc6bmFtZSB3OnZhbD0icm93Tm8iLz48dzpwUHI+PHc6amMgdzp2YWw9InJpZ2h0Ii8+PC93OnBQcj48dzpyUHI+PHc6ckZvbnRzIHc6YXNjaWk9IkFyaWFsIiB3OmNzPSJBcmlhbCIgdzplYXN0QXNpYT0iQXJpYWwiIHc6aEFuc2k9IkFyaWFsIi8+PHc6c3ogdzp2YWw9IjE2Ii8+PHc6c3pDcyB3OnZhbD0iMTYiLz48L3c6clByPjwvdzpzdHlsZT48dzpzdHlsZSB3OnR5cGU9InBhcmFncmFwaCIgdzpzdHlsZUlkPSJuYW1lQ2VsbCI+PHc6bmFtZSB3OnZhbD0ibmFtZUNlbGwiLz48dzpwUHI+PHc6amMgdzp2YWw9ImxlZnQiLz48L3c6cFByPjx3OnJQcj48dzpyRm9udHMgdzphc2NpaT0iVGltZXMgTmV3IFJvbWFuIiB3OmNzPSJUaW1lcyBOZXcgUm9tYW4iIHc6ZWFzdEFzaWE9IlRpbWVzIE5ldyBSb21hbiIgdzpoQW5zaT0iVGltZXMgTmV3IFJvbWFuIi8+PHc6c3ogdzp2YWw9IjIwIi8+PHc6c3pDcyB3OnZhbD0iMjAiLz48L3c6clByPjwvdzpzdHlsZT48dzpzdHlsZSB3OnR5cGU9InBhcmFncmFwaCIgdzpzdHlsZUlkPSJzdWJjZWxsIj48dzpuYW1lIHc6dmFsPSJzdWJjZWxsIi8+PHc6cFByPjx3OmpjIHc6dmFsPSJjZW50ZXIiLz48L3c6cFByPjx3OnJQcj48dzpyRm9udHMgdzphc2NpaT0iVGltZXMgTmV3IFJvbWFuIiB3OmNzPSJUaW1lcyBOZXcgUm9tYW4iIHc6ZWFzdEFzaWE9IlRpbWVzIE5ldyBSb21hbiIgdzpoQW5zaT0iVGltZXMgTmV3IFJvbWFuIi8+PHc6c3ogdzp2YWw9IjE2Ii8+PHc6c3pDcyB3OnZhbD0iMTYiLz48L3c6clByPjwvdzpzdHlsZT48dzpzdHlsZSB3OnR5cGU9InBhcmFncmFwaCIgdzpzdHlsZUlkPSJ0aW55Ij48dzpuYW1lIHc6dmFsPSJ0aW55Ii8+PHc6cFByPjx3OnNwYWNpbmcgdzpsaW5lPSIyMCIgdzpsaW5lUnVsZT0iZXhhY3QiLz48L3c6cFByPjx3OnJQcj48dzpyRm9udHMgdzphc2NpaT0iVGltZXMgTmV3IFJvbWFuIiB3OmNzPSJUaW1lcyBOZXcgUm9tYW4iIHc6ZWFzdEFzaWE9IlRpbWVzIE5ldyBSb21hbiIgdzpoQW5zaT0iVGltZXMgTmV3IFJvbWFuIi8+PHc6c3ogdzp2YWw9IjIiLz48dzpzekNzIHc6dmFsPSIyIi8+PC93OnJQcj48L3c6c3R5bGU+PHc6c3R5bGUgdzp0eXBlPSJwYXJhZ3JhcGgiIHc6c3R5bGVJZD0ic2lnbmF0dXJlIj48dzpuYW1lIHc6dmFsPSJzaWduYXR1cmUiLz48dzpwUHI+PHc6amMgdzp2YWw9ImxlZnQiLz48L3c6cFByPjx3OnJQcj48dzpyRm9udHMgdzphc2NpaT0iQXJpYWwiIHc6Y3M9IkFyaWFsIiB3OmVhc3RBc2lhPSJBcmlhbCIgdzpoQW5zaT0iQXJpYWwiLz48dzpzeiB3OnZhbD0iMjAiLz48dzpzekNzIHc6dmFsPSIyMCIvPjwvdzpyUHI+PC93OnN0eWxlPjwvdzpzdHlsZXM+"};
+const DX_MON='E3E8EC',DX_EX='FFE35A';
+const dxB=(t,l,b,r)=>{const f=(n,v)=>v?`<w:${n} w:val="single" w:color="000000" w:sz="${v}"/>`:`<w:${n} w:val="none" w:color="FFFFFF" w:sz="0"/>`;return `<w:tcBorders>${f('top',t)}${f('left',l)}${f('bottom',b)}${f('right',r)}</w:tcBorders>`;};
+const dxM=(l,r)=>`<w:tcMar><w:top w:type="dxa" w:w="0"/><w:left w:type="dxa" w:w="${l||0}"/><w:bottom w:type="dxa" w:w="0"/><w:right w:type="dxa" w:w="${r||0}"/></w:tcMar>`;
+const dxR=(t,rpr)=>`<w:r>${rpr?`<w:rPr>${rpr}</w:rPr>`:''}<w:t xml:space="preserve">${esc(t)}</w:t></w:r>`;
+const dxP=(st,runs,ppr)=>`<w:p><w:pPr><w:pStyle w:val="${st}"/>${ppr||''}</w:pPr>${runs||''}</w:p>`;
+const dxShd=f=>f?`<w:shd w:val="clear" w:color="auto" w:fill="${f}"/>`:'';
+const dxSplit=w=>{const b=Math.floor(w/4),r=w-b*4;return[0,1,2,3].map(k=>b+(k<r?1:0));};
+function dxNest(w,h,cells){
+  const sw=dxSplit(w);
+  const tc=cells.map((c,k)=>`<w:tc><w:tcPr><w:tcW w:type="dxa" w:w="${sw[k]}"/>${dxB(0,k?6:0,0,0)}${dxShd(c.fill)}${dxM(0,0)}${c.rot?'<w:textDirection w:val="btLr"/>':''}<w:vAlign w:val="center"/></w:tcPr>${c.p}</w:tc>`).join('');
+  return `<w:tbl><w:tblPr><w:tblW w:type="dxa" w:w="${w}"/><w:tblBorders><w:top w:val="none" w:color="FFFFFF" w:sz="0"/><w:left w:val="none" w:color="FFFFFF" w:sz="0"/><w:bottom w:val="none" w:color="FFFFFF" w:sz="0"/><w:right w:val="none" w:color="FFFFFF" w:sz="0"/><w:insideH w:val="none" w:color="FFFFFF" w:sz="0"/><w:insideV w:val="single" w:color="000000" w:sz="6"/></w:tblBorders><w:tblLayout w:type="fixed"/><w:tblCellMar><w:top w:type="dxa" w:w="0"/><w:left w:type="dxa" w:w="0"/><w:bottom w:type="dxa" w:w="0"/><w:right w:type="dxa" w:w="0"/></w:tblCellMar></w:tblPr><w:tblGrid>${sw.map(x=>`<w:gridCol w:w="${x}"/>`).join('')}</w:tblGrid><w:tr><w:trPr><w:cantSplit/><w:trHeight w:val="${h}" w:hRule="exact"/></w:trPr>${tc}</w:tr></w:tbl><w:p><w:pPr><w:pStyle w:val="tiny"/></w:pPr></w:p>`;
+}
+function dxDocXml(m){
+  const z=zebraData(m),dates=monthDates(m,z.days),N=dates.length,n=z.students.length;
+  const DAYW=11736,base=Math.floor(DAYW/N),rem=DAYW-base*N,dw=i=>base+(i<rem?1:0);
+  const rowH=Math.max(170,Math.min(234,Math.floor((10886-1100-2041-567-20-400)/Math.max(n,1))));
+  const subW=Math.floor(base/4);
+  const vsz=Math.max(8,Math.min(14,Math.floor(subW/20*0.92*2)));
+  const cap=Math.floor(rowH/20/1.16*2),msz=Math.min(subW<110?14:16,cap);
+  const mo=Number(m.slice(5))-1,b='<w:b/><w:bCs/>';
+  let x=dxP('title1',dxR('ГОАПОУ  "Липецкий металлургический колледж"'));
+  x+=dxP('title2',dxR('ВЕДОМОСТЬ посещаемости студентами учебных занятий'));
+  x+=dxP('title3',dxR('группы ')+dxR(z.group||'—',b)+dxR('     ')+dxR(String(z.course),b)+dxR(' курса')+dxR('   за ')+dxR(MON[mo].toUpperCase(),b)+dxR(' месяц ')+dxR(academicYear(m),b)+dxR(' учебного года'));
+  const colL=i=>i===0?6:14,colR=i=>i===N-1?6:14;
+  const bdr6=dxB(6,6,6,6);
+  let tbl=`<w:tbl><w:tblPr><w:tblW w:type="dxa" w:w="15590"/><w:tblBorders><w:top w:val="none" w:color="FFFFFF" w:sz="0"/><w:left w:val="none" w:color="FFFFFF" w:sz="0"/><w:bottom w:val="none" w:color="FFFFFF" w:sz="0"/><w:right w:val="none" w:color="FFFFFF" w:sz="0"/><w:insideH w:val="none" w:color="FFFFFF" w:sz="0"/><w:insideV w:val="none" w:color="FFFFFF" w:sz="0"/></w:tblBorders><w:tblLayout w:type="fixed"/><w:tblCellMar><w:top w:type="dxa" w:w="0"/><w:left w:type="dxa" w:w="0"/><w:bottom w:type="dxa" w:w="0"/><w:right w:type="dxa" w:w="0"/></w:tblCellMar></w:tblPr><w:tblGrid><w:gridCol w:w="306"/><w:gridCol w:w="1508"/>${dates.map((d,i)=>`<w:gridCol w:w="${dw(i)}"/>`).join('')}<w:gridCol w:w="680"/><w:gridCol w:w="680"/><w:gridCol w:w="680"/></w:tblGrid>`;
+  const tr=(h,cells)=>`<w:tr><w:trPr><w:cantSplit/><w:trHeight w:val="${h}" w:hRule="exact"/></w:trPr>${cells}</w:tr>`;
+  const tot=(txt,st,l)=>`<w:tc><w:tcPr><w:tcW w:type="dxa" w:w="680"/><w:vMerge w:val="restart"/>${dxB(6,l,6,6)}${dxM(0,0)}<w:textDirection w:val="btLr"/><w:vAlign w:val="center"/></w:tcPr>${dxP(st,dxR(txt))}</w:tc>`;
+  const cont=l=>`<w:tc><w:tcPr><w:vMerge w:val="continue"/>${dxB(6,l,6,6)}</w:tcPr><w:p/></w:tc>`;
+  /* строка 0: даты */
+  let r0=`<w:tc><w:tcPr><w:tcW w:type="dxa" w:w="306"/><w:vMerge w:val="restart"/>${bdr6}${dxM(0,0)}<w:textDirection w:val="btLr"/><w:vAlign w:val="center"/></w:tcPr>${dxP('hdrNum',dxR('№ п/п'))}</w:tc>`;
+  r0+=`<w:tc><w:tcPr><w:tcW w:type="dxa" w:w="1508"/>${bdr6}${dxM(74,0)}<w:vAlign w:val="top"/></w:tcPr>${dxP('hdrLeft',dxR('числа месяца'))}</w:tc>`;
+  dates.forEach((d,i)=>{
+    const dt=parseIso(d),mon=dt.getDay()===1;
+    r0+=`<w:tc><w:tcPr><w:tcW w:type="dxa" w:w="${dw(i)}"/>${dxB(6,colL(i),6,colR(i))}${dxShd(mon&&DX_MON)}${dxM(0,0)}<w:vAlign w:val="bottom"/></w:tcPr>${dxP('dayNum',dxR(d.slice(8)))}${dxP('dayWk',dxR(WD[dt.getDay()]))}</w:tc>`;
+  });
+  r0+=tot('всего','hdrTotal',14)+tot('уважительная','hdrRight',6)+tot('неуважительная','hdrRight',6);
+  tbl+=tr(680,r0);
+  /* строка 1: названия пар */
+  let r1=`<w:tc><w:tcPr><w:vMerge w:val="continue"/>${bdr6}</w:tcPr><w:p/></w:tc>`;
+  r1+=`<w:tc><w:tcPr><w:tcW w:type="dxa" w:w="1508"/>${bdr6}${dxM(0,0)}<w:vAlign w:val="center"/></w:tcPr>${dxP('hdrCenter',dxR('Ф.И.О .'))}${dxP('hdrCenter',dxR('студента'))}</w:tc>`;
+  dates.forEach((d,i)=>{
+    const mon=parseIso(d).getDay()===1,day=z.days[d];
+    const cells=[0,1,2,3].map(k=>{
+      let t=day?day.slots[k].subject.trim():'';
+      if(t.length>34)t=t.slice(0,33)+'…';
+      const ppr=`<w:spacing w:line="${Math.max(100,subW-6)}" w:lineRule="exact"/><w:ind w:left="80"/><w:jc w:val="left"/>`;
+      return{rot:1,fill:mon&&DX_MON,p:dxP('subcell',t?dxR(t,`<w:sz w:val="${vsz}"/><w:szCs w:val="${vsz}"/>`):'',ppr)};
+    });
+    r1+=`<w:tc><w:tcPr><w:tcW w:type="dxa" w:w="${dw(i)}"/>${dxB(6,colL(i),14,colR(i))}${dxShd(mon&&DX_MON)}${dxM(0,0)}</w:tcPr>${dxNest(dw(i),1361,cells)}</w:tc>`;
+  });
+  r1+=cont(14)+cont(6)+cont(6);
+  tbl+=tr(1361,r1);
+  /* студенты */
+  let T=0,E=0;
+  z.students.forEach((s,si)=>{
+    let tt=0,ee=0;
+    const nm=s.name.length>30?s.name.slice(0,29)+'…':s.name,nl=nm.length,nsz=Math.max(11,Math.floor(2*Math.min(10,159/Math.max(nl,1),cap/2))),rsz=Math.min(16,cap);
+    let r=`<w:tc><w:tcPr><w:tcW w:type="dxa" w:w="306"/>${bdr6}${dxM(0,62)}<w:vAlign w:val="center"/></w:tcPr>${dxP('rowNo',dxR(String(si+1),`<w:sz w:val="${rsz}"/><w:szCs w:val="${rsz}"/>`))}</w:tc>`;
+    r+=`<w:tc><w:tcPr><w:tcW w:type="dxa" w:w="1508"/>${bdr6}<w:noWrap/>${dxM(74,0)}<w:vAlign w:val="center"/></w:tcPr>${dxP('nameCell',dxR(nm,(s.out?'<w:strike/>':'')+`<w:sz w:val="${nsz}"/><w:szCs w:val="${nsz}"/>`))}</w:tc>`;
+    dates.forEach((d,i)=>{
+      const mon=parseIso(d).getDay()===1,day=z.days[d];
+      const cells=[0,1,2,3].map(k=>{
+        const a=day&&day.slots[k].absent.find(q=>q.id===s.id);
+        if(a){tt++;if(a.ex)ee++;}
+        return{fill:a&&a.ex?DX_EX:(mon&&DX_MON),p:dxP('subcell',a?dxR('2',`<w:sz w:val="${msz}"/><w:szCs w:val="${msz}"/>`):'')};
+      });
+      r+=`<w:tc><w:tcPr><w:tcW w:type="dxa" w:w="${dw(i)}"/>${dxB(6,colL(i),6,colR(i))}${dxShd(mon&&DX_MON)}${dxM(0,0)}</w:tcPr>${dxNest(dw(i),rowH,cells)}</w:tc>`;
+    });
+    T+=tt;E+=ee;
+    [tt,ee,tt-ee].forEach(v=>{r+=`<w:tc><w:tcPr><w:tcW w:type="dxa" w:w="680"/>${bdr6}${dxM(0,0)}<w:vAlign w:val="center"/></w:tcPr>${dxP('nameCell',v?dxR(String(v*2),`<w:sz w:val="${Math.min(20,cap)}"/><w:szCs w:val="${Math.min(20,cap)}"/>`):'','<w:jc w:val="center"/>')}</w:tc>`;});
+    tbl+=tr(rowH,r);
+  });
+  /* итоговая строка: подпись + суммы */
+  let rs=`<w:tc><w:tcPr><w:tcW w:type="dxa" w:w="${306+1508+DAYW}"/><w:gridSpan w:val="${2+N}"/>${dxB(0,0,0,0)}${dxM(0,0)}<w:vAlign w:val="bottom"/></w:tcPr><w:p><w:pPr><w:pStyle w:val="signature"/><w:ind w:left="5426"/></w:pPr>${dxR('Классный руководитель:')}${dxR('\u00A0'.repeat(19),'<w:u w:val="single"/>')}</w:p></w:tc>`;
+  [T,E,T-E].forEach(v=>{rs+=`<w:tc><w:tcPr><w:tcW w:type="dxa" w:w="680"/>${bdr6}${dxM(0,0)}<w:vAlign w:val="center"/></w:tcPr>${dxP('nameCell',v?dxR(String(v*2),'<w:b/><w:bCs/>'):'','<w:jc w:val="center"/>')}</w:tc>`;});
+  tbl+=tr(567,rs)+'</w:tbl>';
+  return DX_HEAD+x+tbl+DX_TAIL;
+}
+/* ZIP без сжатия (хранение) */
+const CRC_T=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0;}return t;})();
+const crc32=u=>{let c=0xFFFFFFFF;for(let i=0;i<u.length;i++)c=CRC_T[(c^u[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0;};
+function zipStore(files){
+  const enc=new TextEncoder(),chunks=[],cen=[];let off=0;
+  const now=new Date(),dt=((now.getHours()<<11)|(now.getMinutes()<<5)|(now.getSeconds()>>1))&0xFFFF,dd=(((now.getFullYear()-1980)<<9)|((now.getMonth()+1)<<5)|now.getDate())&0xFFFF;
+  files.forEach(([name,data,comp])=>{
+    const nm=enc.encode(name),crc=crc32(data),h=new DataView(new ArrayBuffer(30)),meth=comp?8:0,body=comp||data;
+    h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint16(8,meth,true);h.setUint16(10,dt,true);h.setUint16(12,dd,true);
+    h.setUint32(14,crc,true);h.setUint32(18,body.length,true);h.setUint32(22,data.length,true);h.setUint16(26,nm.length,true);h.setUint16(28,0,true);
+    chunks.push(new Uint8Array(h.buffer),nm,body);
+    const c=new DataView(new ArrayBuffer(46));
+    c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(8,0x0800,true);c.setUint16(10,meth,true);c.setUint16(12,dt,true);c.setUint16(14,dd,true);
+    c.setUint32(16,crc,true);c.setUint32(20,body.length,true);c.setUint32(24,data.length,true);c.setUint16(28,nm.length,true);c.setUint32(42,off,true);
+    cen.push(new Uint8Array(c.buffer),nm);
+    off+=30+nm.length+body.length;
+  });
+  const cl=cen.reduce((a,b)=>a+b.length,0),e=new DataView(new ArrayBuffer(22));
+  e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cl,true);e.setUint32(16,off,true);
+  const all=[...chunks,...cen,new Uint8Array(e.buffer)],out=new Uint8Array(off+cl+22);let p=0;
+  all.forEach(a=>{out.set(a,p);p+=a.length;});return out;
+}
+const b64bytes=u=>{let s='';for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s);};
+const bytesOfB64=b=>Uint8Array.from(atob(b),c=>c.charCodeAt(0));
+async function deflateRaw(u){
+  if(typeof CompressionStream==='undefined')return null;
+  try{return new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer());}catch(e){return null;}
+}
+async function zebraDocxB64(m){
+  const enc=new TextEncoder(),files=Object.keys(DX_PARTS).map(k=>[k,bytesOfB64(DX_PARTS[k])]);
+  const doc=enc.encode(dxDocXml(m));
+  files.push(['word/document.xml',doc,await deflateRaw(doc)]);
+  return b64bytes(zipStore(files));
+}
+async function printZebra(m){
+  let b64;
+  try{b64=await zebraDocxB64(m);}catch(e){console.error(e);toast('Не удалось создать docx');return;}
+  const name=`zebra_${m}_сохранено_${stamp()}.docx`,mime='application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+  saveDialog('Куда сохранить зебру (docx)',name,mime,b64,()=>{
+    if(B){
+      if(!FS.saveImg(name,b64)){toast('Не удалось сохранить файл');return;}
+      FS.share(name);toast('Файл сохранён в папку «ЗЕБРА - ЛМК»');
+    }else{
+      deliver(name,mime,b64);
+    }
+  });
+}
+
+/* ============ настройки: группа и студенты ============ */
+function openSettings(){
+  const draft=JSON.parse(JSON.stringify(S.db));
+  const box=el('div');
+  box.innerHTML=`<label>Группа<input type="text" id="sg" placeholder="Название группы"></label><label>Курс<input type="number" id="sc" min="1" max="6"></label><label>Студенты (по алфавиту, как в зебре)</label>`;
+  $('#sg',box).value=draft.group;$('#sc',box).value=draft.course;
+  $('#sg',box).oninput=e=>draft.group=e.target.value;
+  $('#sc',box).oninput=e=>draft.course=Number(e.target.value)||1;
+  const list=el('div');
+  const draw=()=>{
+    list.innerHTML='';
+    draft.students.forEach((s,i)=>{
+      const r=el('div','srow'),n=el('input');n.type='text';n.value=s.name;n.oninput=()=>s.name=n.value;
+      const o=el('label','chk',`<input type="checkbox" ${s.out?'checked':''}><span>отч.</span>`);
+      o.firstChild.onchange=e=>s.out=e.target.checked;
+      const x=el('button','x','✕');x.onclick=()=>{draft.students.splice(i,1);draw();};
+      r.append(n,o,x);list.append(r);
+    });
+  };
+  draw();box.append(list);
+  const row=el('div','bar');row.style.justifyContent='flex-start';
+  const add=el('button','btn','+ Студент');add.onclick=()=>{draft.students.push({id:uid(),name:'',out:false});draw();list.lastChild?.querySelector('input')?.focus();};
+  const bulk=el('button','btn sand','📋 Вставить список');
+  bulk.onclick=()=>{
+    const ta=el('textarea');ta.placeholder='Каждый студент с новой строки:\nИванов ИИ\nПетров ПП';
+    ta.value=draft.students.map(s=>s.name).join('\n');
+    const bx=el('div');bx.append(el('p','hint','Список заменит текущий. Если фамилия совпадает, старые пропуски сохранятся.'),ta);
+    openModal('Список группы',bx,[{t:'Отмена'},{t:'Применить',cls:'pri',fn:()=>{
+      const old={};draft.students.forEach(s=>old[s.name.trim()]=s);
+      draft.students=ta.value.split('\n').map(x=>x.trim()).filter(Boolean).map(n=>old[n]?old[n]:{id:uid(),name:n,out:false});
+      draw();
+    }}]);
+  };
+  row.append(add,bulk);box.append(row);
+  openModal('Группа и студенты',box,[{t:'Отмена'},{t:'Сохранить',cls:'pri',fn:async()=>{
+    draft.group=(draft.group||'').trim();
+    draft.students=draft.students.map(s=>({...s,name:s.name.trim()})).filter(s=>s.name);
+    const cur=curYm();
+    const hasData=Object.keys(S.days).some(d=>ymOf(d)===cur);
+    if(draft.group!==S.db.group&&hasData){
+      const ok=await ask('Группа изменилась. Отметки текущего месяца относятся к прежней группе и будут удалены. Если зебру нужно сохранить, сначала сделайте это кнопками PNG, «Печать» или «Импорт/экспорт». Продолжить?');
+      if(!ok)return false;
+      for(const d of Object.keys(S.days))if(ymOf(d)===cur){delete S.days[d];FS.del(`raport_${d}.json`);}
+      delete S.zebras[cur];FS.del(`zebra_${cur}.json`);
+    }
+    if(draft.group!==S.db.group){S.excuses=[];saveExcuses();}
+    S.db=draft;FS.save('students.json',JSON.stringify(S.db));
+    rebuildZebra(cur);updateSub();renderZebra();renderRaport();toast('Сохранено');
+  }}]);
+}
+
+/* ============ каркас ============ */
+function updateSub(){$('#sub').textContent=S.db.group?`${S.db.group} · ${S.db.course} курс`:'Группа не задана';}
+function show(tab){
+  S.tab=tab;
+  ['raport','zebra'].forEach(t=>{$('#'+t).classList.toggle('active',t===tab);$('#tab-'+t).classList.toggle('on',t===tab);});
+  if(tab==='zebra'){flushDays();requestAnimationFrame(()=>setTimeout(renderZebra,0));}else renderRaport();
+}
+$('#tab-raport').onclick=()=>show('raport');
+$('#tab-zebra').onclick=()=>show('zebra');
+document.addEventListener('visibilitychange',()=>{if(document.hidden)flush();});
+window.addEventListener('pagehide',flush);
+
+
+/* ============ тема ============ */
+function applyTheme(t){
+  document.documentElement.setAttribute('data-theme',t);
+  $('#themeBtn').textContent=t==='dark'?'☀️':'🌙';
+  const mt=document.querySelector('meta[name=theme-color]');if(mt)mt.content=t==='dark'?'#1a2b3d':'#dcebf7';
+  if(B&&B.setBarsDark){try{B.setBarsDark(t==='dark')}catch(e){}}
+}
+let theme='light';
+try{theme=localStorage.getItem('zeboid-theme')||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');}catch(e){}
+$('#themeBtn').onclick=()=>{theme=theme==='dark'?'light':'dark';try{localStorage.setItem('zeboid-theme',theme)}catch(e){}applyTheme(theme);};
+applyTheme(theme);
+
+/* пасхалка: 15 нажатий на название */
+let taps=0,tapT;
+$('#title').addEventListener('click',e=>{
+  const h=e.currentTarget;h.classList.remove('squish');void h.offsetWidth;h.classList.add('squish');
+  taps++;clearTimeout(tapT);tapT=setTimeout(()=>taps=0,3000);
+  if(taps>=15){taps=0;burst(h);}
+});
+function burst(h){
+  const E=['✏️','📝','📄','📚','🖊️','📃','🖍️','📎','📓'],W=window.innerWidth,H=window.innerHeight;
+  for(let i=0;i<45;i++){
+    const f=el('span','fly',E[Math.floor(Math.random()*E.length)]);
+    f.style.left=(Math.random()*(W-30))+'px';
+    f.style.fontSize=(22+Math.random()*16)+'px';
+    document.body.append(f);
+    const dx=(Math.random()*160-80),rot=(Math.random()*540-270),dur=2600+Math.random()*2200;
+    const an=f.animate([
+      {transform:'translate3d(0,-60px,0) rotate(0deg)',offset:0},
+      {transform:`translate3d(${dx/2}px,${H*0.5}px,0) rotate(${rot/2}deg)`,offset:.5},
+      {transform:`translate3d(${dx}px,${H+80}px,0) rotate(${rot}deg)`,offset:1}
+    ],{duration:dur,delay:Math.random()*900,easing:'cubic-bezier(.45,0,.9,.6)',fill:'both'});
+    an.onfinish=()=>f.remove();
+    setTimeout(()=>f.remove(),dur+2500);
+  }
+}
+
+
+/* пасхалка: 15 нажатий на зебру в углу */
+const ZSVG=`<svg viewBox="0 0 200 260" xmlns="http://www.w3.org/2000/svg">
+<defs><clipPath id="zhc"><path d="M52 58C52 28 148 28 148 58C158 120 152 190 130 226C114 248 86 248 70 226C48 190 42 120 52 58Z"/></clipPath></defs>
+<path d="M56 52L38 4L96 34Z" fill="#fff" stroke="#1d1d1d" stroke-width="5" stroke-linejoin="round"/>
+<path d="M144 52L162 4L104 34Z" fill="#fff" stroke="#1d1d1d" stroke-width="5" stroke-linejoin="round"/>
+<path d="M54 40L46 16L74 32Z" fill="#f4b6c2"/><path d="M146 40L154 16L126 32Z" fill="#f4b6c2"/>
+<g clip-path="url(#zhc)">
+<rect width="200" height="260" fill="#fff"/>
+<path d="M30 62L120 42L124 60L30 86Z" fill="#1d1d1d"/>
+<path d="M30 130L80 118L80 138L30 150Z" fill="#1d1d1d"/><path d="M130 118L180 128L180 150L130 138Z" fill="#1d1d1d"/>
+<path d="M30 170L84 160L90 176L30 192Z" fill="#1d1d1d"/><path d="M116 160L180 170L180 192L110 176Z" fill="#1d1d1d"/>
+<path d="M96 66H104V150H96Z" fill="#1d1d1d"/>
+<ellipse cx="100" cy="222" rx="42" ry="34" fill="#7a6552"/>
+</g>
+<path d="M52 58C52 28 148 28 148 58C158 120 152 190 130 226C114 248 86 248 70 226C48 190 42 120 52 58Z" fill="none" stroke="#1d1d1d" stroke-width="5"/>
+<path d="M78 26L88 0L100 24L112 0L122 26Z" fill="#1d1d1d"/>
+<circle cx="88" cy="224" r="4.5" fill="#33271d"/><circle cx="112" cy="224" r="4.5" fill="#33271d"/>
+<g class="eyes">
+<ellipse cx="76" cy="108" rx="15" ry="18" fill="#fff" stroke="#1d1d1d" stroke-width="3"/>
+<ellipse cx="124" cy="108" rx="15" ry="18" fill="#fff" stroke="#1d1d1d" stroke-width="3"/>
+<g class="pupil"><circle cx="76" cy="110" r="7" fill="#111"/><circle cx="73" cy="106" r="2.2" fill="#fff"/></g>
+<g class="pupil"><circle cx="124" cy="110" r="7" fill="#111"/><circle cx="121" cy="106" r="2.2" fill="#fff"/></g>
+</g></svg>`;
+function zebraPeek(){
+  if($('#peek'))return;
+  const w=el('div','peek',ZSVG);w.id='peek';document.body.append(w);
+  const eyes=$('.eyes',w),pup=[...w.querySelectorAll('.pupil')];
+  const hid='translate(115%,115%) rotate(-8deg)',shown='translate(-36%,-30%) rotate(-24deg)';
+  w.style.transform=hid;
+  const a=w.animate([{transform:hid},{transform:shown}],{duration:900,easing:'cubic-bezier(.2,.9,.3,1.12)',fill:'forwards'});
+  a.onfinish=()=>{
+    eyes.animate([{opacity:0,transform:'scaleY(.1)'},{opacity:1,transform:'scaleY(1)'}],{duration:400,fill:'forwards'});
+    setTimeout(()=>pup.forEach(p=>p.animate([{transform:'translate(0,0)'},{transform:'translate(-7px,3px)'},{transform:'translate(-7px,3px)',offset:.4},{transform:'translate(7px,-1px)',offset:.7},{transform:'translate(0,4px)'}],{duration:1700,fill:'forwards'})),450);
+    setTimeout(()=>eyes.animate([{transform:'scaleY(1)'},{transform:'scaleY(.08)'},{transform:'scaleY(1)'}],{duration:260}),2300);
+    setTimeout(()=>{w.animate([{transform:shown},{transform:hid}],{duration:650,easing:'ease-in',fill:'forwards'}).onfinish=()=>w.remove();},3000);
+  };
+}
+let ltaps=0,ltapT;
+$('.logo').addEventListener('click',e=>{
+  const l=e.currentTarget;l.classList.remove('squish');void l.offsetWidth;l.classList.add('squish');
+  ltaps++;clearTimeout(ltapT);ltapT=setTimeout(()=>ltaps=0,3000);
+  if(ltaps>=15){ltaps=0;zebraPeek();}
+});
+
+load();rollover();
+(function(){const c=curYm();if(!Object.keys(S.days).some(d=>ymOf(d)===c)){const ms=Object.keys(S.zebras).sort();if(ms.length)S.month=ms[ms.length-1];}})();
+updateSub();renderRaport();
+if(!S.db.students.length&&!S.db.group)setTimeout(openSettings,400);
+if('serviceWorker' in navigator&&location.protocol.startsWith('http')){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));}
+</script>
+</body>
+</html>
